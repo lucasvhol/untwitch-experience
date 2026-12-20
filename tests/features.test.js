@@ -161,3 +161,26 @@ test('markTopNav tags the Turbo promo by its brand name and leaves other buttons
   TF.applyLayout();
   assert.equal(window.getComputedStyle(doc.getElementById('promo')).display, 'none');
 });
+
+test('markSideNav hides the "For you" title by its position next to the collapse arrow, not its text or classes', () => {
+  const html = `<!doctype html><html><body><nav id="side-nav"><div class="Layout-sc-x">
+    <div class="row-x"><div class="title-x"><h2>Para você</h2></div><div><button aria-label="Recolher"><svg></svg></button></div></div>
+    <div class="section"><h3>Canais seguidos</h3><a href="/somestreamer"><img></a></div>
+  </div></nav></body></html>`;
+  const { TF, window } = loadTF({ html, stored: { hideSideNavHeader: true } });
+  TF.features.markSideNav();
+  TF.applyLayout();
+  const doc = window.document;
+  const shown = (el) => window.getComputedStyle(el).display !== 'none';
+  assert.equal(shown(doc.querySelector('.title-x')), false, 'title hidden');
+  assert.equal(shown(doc.querySelector('button')), true, 'arrow stays');
+  assert.equal(shown(doc.querySelector('.section')), true, 'channel list stays');
+  assert.equal(doc.querySelectorAll('[data-untwitch-foryou]').length, 1);
+});
+
+test('markSideNav leaves a sidebar without a title row alone', () => {
+  const html = `<!doctype html><html><body><nav id="side-nav"><div><button></button><a href="/x"><img></a><span>x</span></div></nav></body></html>`;
+  const { TF, window } = loadTF({ html });
+  TF.features.markSideNav();
+  assert.equal(window.document.querySelectorAll('[data-untwitch-foryou]').length, 0);
+});
