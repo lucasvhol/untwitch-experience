@@ -26,7 +26,8 @@ TF.sortRedirect = function sortRedirect(pathname, search, mode) {
 
 /** Selectors for elements the features click. Kept together so a Twitch rename is a one-line fix. */
 TF.SEL = Object.freeze({
-  theatreButton: 'button[data-a-target="player-theatre-mode-button"]',
+  // The live player's theatre button has no data-a-target; its label is translated but always ends in "(alt+t)".
+  theatreButton: 'button[data-a-target="player-theatre-mode-button"], button[aria-label*="alt+t" i]',
   theatreActive: '.persistent-player--theatre, .channel-page__video-player--theatre-mode, .video-player--theatre',
   matureGate: [
     'button[data-a-target="content-classification-gate-overlay-start-watching-button"]',
@@ -62,24 +63,20 @@ TF.shelfKind = function shelfKind(shelf) {
 };
 
 /**
- * Front-page shelves: each row has exactly one <h2> title. The shelf is the largest ancestor of that title that holds
- * no other <h2>. Returns [element, kind] pairs. Pure DOM read (unit-tested).
+ * Front-page shelves. Rows are the children of the shallowest element (inside the front page's main content) that has
+ * at least two children with a heading. Card titles are headings too, so the shallowest match is the row list, not a
+ * card grid. Returns [row, kind] pairs. Pure DOM read (unit-tested against the live page structure).
  */
 TF.findShelves = function findShelves(root) {
-  const out = [];
-  for (const h2 of root.querySelectorAll('h2')) {
-    let node = h2;
-    while (node.parentElement && node.parentElement !== root && node.parentElement.querySelectorAll('h2').length === 1) {
-      node = node.parentElement;
-    }
-    const kind = TF.shelfKind(node);
-    if (kind) out.push([node, kind]);
+  const main = root.querySelector('[data-a-target="front-page-main-content"]') || root;
+  const hasHeading = (el) => !!el.querySelector('h2, h3');
+  let list = null;
+  for (const el of [main, ...main.querySelectorAll('*')]) {
+    if ([...el.children].filter(hasHeading).length >= 2) { list = el; break; }
   }
-  return out;
+  if (!list) return [];
+  return [...list.children].map((row) => [row, TF.shelfKind(row)]).filter(([, kind]) => kind);
 };
-
-/** Longest text a sidebar title row may hold; any language's "For you" fits. */
-TF.MAX_TITLE = 40;
 
 TF.features = {
   /** Channel we already applied theatre mode to, so a manual exit sticks while you stay on it. */
@@ -109,8 +106,7 @@ TF.features = {
     if (this.theatreFor === route.channel) return true;
     const btn = document.querySelector(TF.SEL.theatreButton);
     if (!btn) return false; // player not rendered yet
-    const label = (btn.getAttribute('aria-label') || '').toLowerCase();
-    const active = !!document.querySelector(TF.SEL.theatreActive) || label.startsWith('exit');
+    const active = !!document.querySelector(TF.SEL.theatreActive);
     if (!active) btn.click();
     this.theatreFor = route.channel;
     return true;
@@ -165,32 +161,6 @@ TF.features = {
     return true;
   },
 
-  /**
-   * Tag the sidebar title ("For you" / "Para você") for hideSideNavHeader. The title shares a row with the collapse
-   * arrow: climb from the arrow to the first ancestor holding other text. That row must be header-sized (short text,
-   * no links, images or list items), otherwise it is not a title row and nothing is tagged. Inside it, only short
-   * text-only elements are tagged, so this option can never hide a channel list.
-   */
-  markSideNav() {
-    const side = document.querySelector('#side-nav, .side-nav, #sideNav');
-    if (!side || side.querySelector('[data-untwitch-foryou]')) return;
-    const arrow = side.querySelector('[data-a-target="side-nav-arrow"]') || side.querySelector('button');
-    if (!arrow) return;
-    let row = arrow;
-    while (row.parentElement && row.parentElement !== side && row.textContent.trim() === arrow.textContent.trim()) {
-      row = row.parentElement;
-    }
-    const title = row.textContent.replace(arrow.textContent, '').trim();
-    if (row === arrow || !title || title.length > TF.MAX_TITLE) return;
-    if (row.querySelector('a, img, li, [role="group"]') || row.querySelectorAll('button').length > 1) return;
-    const isText = (el) => !el.contains(arrow) && !el.matches('a, button, img, svg')
-      && !el.querySelector('a, button, img, svg') && el.textContent.trim().length > 0;
-    for (const el of row.querySelectorAll('*')) {
-      const parent = el.parentElement;
-      if (isText(el) && !(parent && parent !== row && isText(parent))) el.setAttribute('data-untwitch-foryou', '');
-    }
-  },
-
   /** Tag the Turbo upsell in the top bar (a button or link whose text says "Turbo") for the hideTurboPromo rule. */
   markTopNav() {
     const menu = document.querySelector('.top-nav__menu');
@@ -233,7 +203,6 @@ TF.features = {
     for (const stop of this.stopTimers) stop();
     this.watchShelves();
     this.markTopNav();
-    this.markSideNav();
     this.stopTimers = [
       this.until(() => this.applyTheatre()),
       this.until(() => this.syncHomeNote()),
@@ -252,6 +221,6 @@ TF.features = {
     });
     setInterval(() => this.skipMatureGate(), 1000);
     setInterval(() => this.claimBonus(), 5000);
-    setInterval(() => { this.markTopNav(); this.markSideNav(); }, 2000); // the top bar re-renders (login, theme, promos) without navigation
+    setInterval(() => this.markTopNav(), 2000); // the top bar re-renders (login, theme, promos) without navigation
   },
 };

@@ -32,7 +32,7 @@ TF.LAYOUT_RULES = {
   ),
   hideViewerCounts: TF.hide(
     '.side-nav-card__live-status span',
-    'p[data-a-target="animated-channel-viewers-count"]',
+    '[data-a-target="animated-channel-viewers-count"]',
     '[data-a-target="channel-viewers-count"]',
     '.tw-media-card-stat',
   ),
@@ -42,8 +42,8 @@ TF.LAYOUT_RULES = {
   hideRecommendedChannels: TF.hide(
     '.side-nav .recommended-channels',
     '.side-nav .side-nav-section + .side-nav-section:not(.online-friends):not(.bd--shelf)',
-    '.side-nav-section[aria-label*="ecommended"]',
-    '.side-nav-section[aria-label*="Live Channels"]',
+    // Every section except the followed one (aria-labels are translated, the followed header class is not).
+    '.side-nav .side-nav-section:not(:has(.followed-side-nav-header))',
   ),
   hideStories: TF.hide(
     '#side-nav [class*="storiesLeftNavSection"]',
@@ -53,11 +53,7 @@ TF.LAYOUT_RULES = {
     '.side-nav-section .tw-transition:has(.side-nav-card__avatar--offline)',
     '.side-nav-section [role="group"] > div:has(.side-nav-card__avatar--offline)',
   ),
-  // TF.features.markSideNav tags the title next to the collapse arrow, whatever its markup or language.
-  hideSideNavHeader: TF.hide(
-    '[data-untwitch-foryou]',
-    '.side-nav [data-a-target="side-nav-header-expanded"] h2',
-  ),
+  hideSideNavHeader: TF.hide('.side-nav .side-nav__title'),
   // Top bar
   minimalNav: `
     #root .top-nav { position: relative; height: 1rem !important; top: -4rem !important; transition: top ease-in-out 75ms; }
@@ -92,7 +88,7 @@ TF.LAYOUT_RULES = {
     '.video-player .extension-taskbar', '.video-player .extension-container', '.video-player .extensions-dock__layout',
     '.video-player .extensions-notifications', '.video-player .extensions-video-overlay-size-container',
   ),
-  hidePanels: TF.hide('.channel-panels', '.channel-panels-container', '[data-test-selector="channel-panels"]'),
+  hidePanels: TF.hide('#live-channel-about-panel', '.channel-panels', '.channel-panels-container'),
   hideLeaderboard: TF.hide(
     '.pinned-cheer', '.pinned-cheer-v2', '.channel-leaderboard', '.channel-leaderboard-marquee',
     'div[data-test-selector="channel-leaderboard-container"]',

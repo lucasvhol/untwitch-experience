@@ -4,7 +4,7 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.4.0-9147ff?style=flat-square" alt="Version 0.4.0" />
+    <img src="https://img.shields.io/badge/version-0.5.0-9147ff?style=flat-square" alt="Version 0.5.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
     <img src="https://img.shields.io/badge/40_options_%2B_3_presets-2ea44f?style=flat-square" alt="40 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
@@ -26,7 +26,7 @@ front page, recommended channels and upsells) and adds a short, curated set of t
 [FrankerFaceZ](https://github.com/FrankerFaceZ/FrankerFaceZ) for: theatre mode by default, chat width and text size, auto-claiming
 the channel points bonus, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
 
-- **Compact, quick menu.** A small popover opens on every Hide toggle plus the main behaviors in a two-column grid. **All settings** lists the categories; Esc steps back. Every switch applies instantly, no Save button.
+- **Compact, quick menu.** A small popover opens on every Hide option and the main behaviors as one-click pills (highlighted = on; hover for details). **All settings** lists the categories; Esc steps back. Every switch applies instantly, no Save button.
 - **No flash.** CSS is injected at `document_start`, before Twitch paints.
 - **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
 - **One source, two builds.** The same code ships as a Firefox add-on and as a userscript.
@@ -107,7 +107,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Theatre mode by default** `JS` | Off | Once per channel visit; if you leave theatre mode it stays off on that channel |
 | **Skip the mature content warning** `JS` | Off | Clicks "Start Watching" on the content classification gate |
 | **Hide extension overlays** | Off | Extension panels and overlays drawn over the player |
-| **Hide channel panels** | Off | The About panels under the stream |
+| **Hide About and channel panels** | Off | Everything under the stream info on a channel page |
 | **Hide gift and cheer leaderboards** | Off | Leaderboards and pinned cheers above chat |
 | **Hide gift sub buttons** | Off | Gift buttons in the channel header |
 | **Hide celebration effects** | Off | Full-screen celebration overlays and seasonal banners |
