@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         UnTwitch Experience
 // @namespace    https://github.com/lucasvhol/untwitch-experience
-// @version      0.3.1
+// @version      0.3.2
 // @description  A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.
 // @author       lucasvhol
 // @license      MIT
@@ -355,8 +355,6 @@ TF.LAYOUT_RULES = {
   hideSideNavHeader: TF.hide(
     '[data-untwitch-foryou]',
     '.side-nav [data-a-target="side-nav-header-expanded"] h2',
-    '.side-nav [data-a-target="side-nav-header-expanded"] .side-nav-header-text',
-    '.side-nav .side-nav-header-text',
   ),
   // Top bar
   minimalNav: `
@@ -537,6 +535,9 @@ TF.findShelves = function findShelves(root) {
   return out;
 };
 
+/** Longest text a sidebar title row may hold; any language's "For you" fits. */
+TF.MAX_TITLE = 40;
+
 TF.features = {
   /** Channel we already applied theatre mode to, so a manual exit sticks while you stay on it. */
   theatreFor: '',
@@ -623,21 +624,27 @@ TF.features = {
 
   /**
    * Tag the sidebar title ("For you" / "Para você") for hideSideNavHeader. The title shares a row with the collapse
-   * arrow, the first button in the sidebar; climb from the arrow to the first ancestor holding other text, then tag
-   * that row's children that don't contain the arrow. No class names or translated text involved.
+   * arrow: climb from the arrow to the first ancestor holding other text. That row must be header-sized (short text,
+   * no links, images or list items), otherwise it is not a title row and nothing is tagged. Inside it, only short
+   * text-only elements are tagged, so this option can never hide a channel list.
    */
   markSideNav() {
     const side = document.querySelector('#side-nav, .side-nav, #sideNav');
     if (!side || side.querySelector('[data-untwitch-foryou]')) return;
-    const arrow = side.querySelector('[data-a-target="side-nav-arrow"], button');
+    const arrow = side.querySelector('[data-a-target="side-nav-arrow"]') || side.querySelector('button');
     if (!arrow) return;
     let row = arrow;
     while (row.parentElement && row.parentElement !== side && row.textContent.trim() === arrow.textContent.trim()) {
       row = row.parentElement;
     }
-    if (row === arrow || row.querySelector('a[href]')) return; // reached the channel list: no title row here
-    for (const child of row.children) {
-      if (!child.contains(arrow) && child.textContent.trim()) child.setAttribute('data-untwitch-foryou', '');
+    const title = row.textContent.replace(arrow.textContent, '').trim();
+    if (row === arrow || !title || title.length > TF.MAX_TITLE) return;
+    if (row.querySelector('a, img, li, [role="group"]') || row.querySelectorAll('button').length > 1) return;
+    const isText = (el) => !el.contains(arrow) && !el.matches('a, button, img, svg')
+      && !el.querySelector('a, button, img, svg') && el.textContent.trim().length > 0;
+    for (const el of row.querySelectorAll('*')) {
+      const parent = el.parentElement;
+      if (isText(el) && !(parent && parent !== row && isText(parent))) el.setAttribute('data-untwitch-foryou', '');
     }
   },
 

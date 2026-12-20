@@ -57,8 +57,6 @@ TF.LAYOUT_RULES = {
   hideSideNavHeader: TF.hide(
     '[data-untwitch-foryou]',
     '.side-nav [data-a-target="side-nav-header-expanded"] h2',
-    '.side-nav [data-a-target="side-nav-header-expanded"] .side-nav-header-text',
-    '.side-nav .side-nav-header-text',
   ),
   // Top bar
   minimalNav: `
