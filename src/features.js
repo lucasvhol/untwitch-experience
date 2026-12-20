@@ -6,7 +6,22 @@ TF.HOME_TARGETS = Object.freeze({ following: '/directory/following', browse: '/d
 TF.redirectFor = function redirectFor(pathname, search, s) {
   const target = TF.HOME_TARGETS[s.homeRedirect];
   if (target && TF.routeFor(pathname).name === 'home' && !search) return target;
-  return null;
+  return TF.sortRedirect(pathname, search, s.directorySort);
+};
+
+/** Directory pages whose live-channel grid Twitch sorts with ?sort=: a category, and Browse > Live channels. */
+TF.SORTABLE_PATH = /^\/directory\/(all|(category|game)\/[^/]+)\/?$/i;
+
+/**
+ * Force a default sort order (like FrankerFaceZ's "Force Default Sorting"). Only when the URL has no sort yet, so
+ * picking another order from Twitch's dropdown still works. Pure (unit-tested).
+ */
+TF.sortRedirect = function sortRedirect(pathname, search, mode) {
+  if (!mode || mode === 'off' || !TF.SORTABLE_PATH.test(pathname)) return null;
+  const params = new URLSearchParams(search);
+  if (params.has('sort')) return null;
+  params.set('sort', mode);
+  return `${pathname}?${params}`;
 };
 
 /** Selectors for elements the features click. Kept together so a Twitch rename is a one-line fix. */

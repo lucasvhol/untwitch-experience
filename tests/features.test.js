@@ -207,3 +207,15 @@ test('markSideNav tags only the title text in an English sidebar', () => {
   const tagged = [...window.document.querySelectorAll('[data-untwitch-foryou]')];
   assert.deepEqual(tagged.map((el) => el.className), ['t']);
 });
+
+test('directory sort is forced only on sortable pages without a sort already', () => {
+  const { TF } = loadTF();
+  const s = TF.normalizeSettings({ directorySort: 'VIEWER_COUNT_ASC' });
+  assert.equal(TF.redirectFor('/directory/category/just-chatting', '', s), '/directory/category/just-chatting?sort=VIEWER_COUNT_ASC');
+  assert.equal(TF.redirectFor('/directory/all', '?filter=x', s), '/directory/all?filter=x&sort=VIEWER_COUNT_ASC');
+  assert.equal(TF.redirectFor('/directory/category/valorant', '?sort=RECENT', s), null, 'a chosen order wins');
+  assert.equal(TF.redirectFor('/directory/following', '', s), null);
+  assert.equal(TF.redirectFor('/directory', '', s), null);
+  assert.equal(TF.redirectFor('/somestreamer', '', s), null);
+  assert.equal(TF.redirectFor('/directory/category/valorant', '', TF.normalizeSettings({})), null);
+});
