@@ -4,7 +4,7 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.1.0-9147ff?style=flat-square" alt="Version 0.1.0" />
+    <img src="https://img.shields.io/badge/version-0.2.0-9147ff?style=flat-square" alt="Version 0.2.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
     <img src="https://img.shields.io/badge/31_options_%2B_3_presets-2ea44f?style=flat-square" alt="31 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
@@ -26,7 +26,7 @@ front page, recommended channels and upsells) and adds a short, curated set of t
 [FrankerFaceZ](https://github.com/FrankerFaceZ/FrankerFaceZ) for: theatre mode by default, chat width and text size, auto-claiming
 the channel points bonus, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
 
-- **Instant apply.** Every switch updates the page immediately. No reload, no Save button.
+- **Compact, quick menu.** A small popover opens on every Hide toggle plus the main behaviors in a two-column grid. **All settings** lists the categories; Esc steps back. Every switch applies instantly, no Save button.
 - **No flash.** CSS is injected at `document_start`, before Twitch paints.
 - **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
 - **One source, two builds.** The same code ships as a Firefox add-on and as a userscript.
@@ -49,7 +49,7 @@ and declares no data collection.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js) and click **Install**.
-3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the top-bar gear, or your manager's menu → **UnTwitch settings**.
+3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the top-bar gear, or your manager's menu → **Settings**.
 
 ## Presets
 
@@ -148,7 +148,7 @@ installed straight from GitHub; CI fails if they are stale.
 | `src/layout.js` | Pure CSS rule builders injected at `document_start` |
 | `src/features.js` | Redirects, front-page placeholder and autoplay stop, theatre mode, mature gate, bonus claim |
 | `src/presets.js` | Declutter presets and kept-setting merge logic |
-| `src/settings-panel.js` | Shadow DOM settings dialog, live search, keyboard navigation, top-bar gear, toolbar message |
+| `src/settings-panel.js` | Shadow DOM settings popover (quick toggles → All settings → category), search, top-bar gear, toolbar message |
 | `src/main.js` | Entry point |
 | `src/extension/background.js` | Toolbar button: toggles the menu in the Twitch tab, or opens Twitch |
 
@@ -165,7 +165,7 @@ npm run package:ext      # zip for AMO in web-ext-artifacts/
 
 1. Add its default to `TF.DEFAULTS` in `src/core.js` (and `TF.ENUMS` for a choice).
 2. Add CSS to `TF.LAYOUT_RULES` / `TF.LAYOUT_VALUE_RULES` in `src/layout.js`, or behavior to `src/features.js`.
-3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js`.
+3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (a Hide option shows in the quick view automatically; mark others `quick: true` to add them there).
 4. `python build.py && npm test`; the tests check that defaults, schema, enums and presets stay in sync.
 
 ## Credits

@@ -1,21 +1,26 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadTF } = require('./helpers');
+const { loadTF, plain } = require('./helpers');
 
-function openPanel(opts) {
-  const ctx = loadTF(opts);
+const TOPNAV = '<!doctype html><html><body><nav><div class="top-nav__menu"><div></div><div></div><div class="right"></div></div></nav><p id="page">page</p></body></html>';
+
+function openPanel(opts = {}) {
+  const ctx = loadTF({ html: TOPNAV, ...opts });
+  ctx.TF.panel.init();
   ctx.TF.panel.open();
   const $ = (sel) => ctx.TF.panel.root.querySelector(sel);
   const $$ = (sel) => [...ctx.TF.panel.root.querySelectorAll(sel)];
-  const tab = (name) => $(`nav [data-tab="${name}"]`).click();
-  ctx.TF.onSettings(() => { if (ctx.TF.panel.isOpen()) ctx.TF.panel.refreshValues(); });
-  return { ...ctx, $, $$, tab };
+  const key = (target, k, extra = {}) =>
+    target.dispatchEvent(new ctx.window.KeyboardEvent('keydown', { key: k, bubbles: true, composed: true, ...extra }));
+  const search = (q) => { const s = $('.search'); s.value = q; s.dispatchEvent(new ctx.window.Event('input', { bubbles: true })); };
+  const go = (cat) => { $('[data-action="all-settings"]').click(); $(`[data-cat="${cat}"]`).click(); };
+  return { ...ctx, $, $$, key, search, go };
 }
 
 test('schema covers every setting exactly once, and select options match enums', () => {
   const { TF } = loadTF();
-  const keys = TF.SETTINGS_SCHEMA.filter((f) => !f.section).map((f) => f.key);
+  const keys = TF.SETTINGS_SCHEMA.filter((f) => f.key).map((f) => f.key);
   assert.equal(new Set(keys).size, keys.length, 'no duplicates');
   assert.deepEqual([...keys].sort(), [...Object.keys(TF.DEFAULTS)].sort());
   for (const f of TF.SETTINGS_SCHEMA.filter((x) => x.type === 'select')) {
@@ -24,81 +29,152 @@ test('schema covers every setting exactly once, and select options match enums',
   for (const s of TF.schemaSections()) assert.ok(TF.ICONS[s.icon], `icon for ${s.section}`);
 });
 
-test('opens in a shadow root with presets first and search focused', () => {
+test('quick view lists every Hide option plus quick fields, grouped', () => {
+  const { TF } = loadTF();
+  const groups = TF.quickGroups();
+  assert.deepEqual(plain(groups.map((g) => g.heading)), ['Home and browse', 'Sidebar and top bar', 'Channel and player', 'Chat', 'Behavior']);
+  const keys = groups.flatMap((g) => g.fields.map((f) => f.key));
+  for (const f of TF.schemaSections().find((s) => s.section === 'Hide').fields) assert.ok(keys.includes(f.key), f.key);
+  for (const k of ['homeRedirect', 'stopHomeAutoplay', 'autoTheatre', 'autoClaimBonus']) assert.ok(keys.includes(k), k);
+  assert.equal(new Set(keys).size, keys.length, 'no duplicates');
+});
+
+test('opens on the quick toggles in a shadow root, search focused', () => {
   const { TF, $, $$, window } = openPanel();
   assert.ok(window.document.getElementById('untw-settings-host').shadowRoot);
-  assert.equal($('[role="dialog"]').getAttribute('aria-modal'), 'true');
-  assert.deepEqual($$('nav [role="tab"]').map((t) => t.dataset.tab), ['Presets', ...TF.schemaSections().map((s) => s.section)]);
-  assert.equal($$('.preset').length, Object.keys(TF.PRESETS).length);
+  assert.equal($('[role="dialog"]').getAttribute('aria-labelledby'), 'untw-title');
+  assert.equal(TF.panel.view, 'quick');
+  assert.equal($('#untw-title').textContent, 'UnTwitch');
+  assert.equal($$('main .grid .row').length, TF.quickGroups().reduce((n, g) => n + g.fields.length, 0));
+  assert.equal($('[data-action="back"]'), null, 'no back button on the first level');
+  assert.ok(!$('header').textContent.includes('null'));
   assert.equal(TF.panel.root.activeElement, $('.search'));
 });
 
-test('switches and segmented selects apply instantly and persist', () => {
-  const { TF, $, tab, window } = openPanel();
-  tab('Chat');
-  $('[data-key="hideChatMessages"] input').click();
+test('quick toggles apply instantly, persist and keep focus', () => {
+  const { TF, $, window } = openPanel();
+  const input = () => $('[data-key="hideChatMessages"] input');
+  input().focus();
+  input().click();
   assert.equal(TF.settings.hideChatMessages, true);
+  assert.equal(JSON.parse(window.localStorage.getItem('untwitch.settings')).hideChatMessages, true);
+  assert.equal(input().checked, true, 're-rendered with new value');
+  assert.equal(TF.panel.root.activeElement, input(), 'focus kept after re-render');
+  $('[data-key="homeRedirect"] [data-value="following"]').click();
+  assert.equal(TF.settings.homeRedirect, 'following');
+});
+
+test('All settings shows categories; a category opens its options; back returns', () => {
+  const { TF, $, $$ } = openPanel();
+  $('[data-action="all-settings"]').click();
+  assert.equal(TF.panel.view, 'all');
+  assert.equal($('header').textContent, 'All settings', 'no stray text in the header');
+  assert.deepEqual($$('[data-cat]').map((b) => b.dataset.cat), ['Presets', ...TF.schemaSections().map((s) => s.section)]);
+  for (const b of $$('[data-cat]')) assert.ok(b.querySelector('.ico svg').children.length > 0, `${b.dataset.cat} icon`);
+  $('[data-cat="Chat"]').click();
+  assert.equal($('#untw-title').textContent, 'Chat');
   $('[data-key="chatWidth"] [data-value="wide"]').click();
   assert.equal(TF.settings.chatWidth, 'wide');
   assert.equal($('[data-key="chatWidth"] [data-value="wide"]').getAttribute('aria-checked'), 'true');
-  assert.equal(JSON.parse(window.localStorage.getItem('untwitch.settings')).chatWidth, 'wide');
+  $('[data-action="back"]').click();
+  assert.equal(TF.panel.view, 'all');
+  $('[data-action="back"]').click();
+  assert.equal(TF.panel.view, 'quick');
 });
 
-test('search filters across sections and option names', () => {
-  const { TF, $, $$, window } = openPanel();
-  const search = $('.search');
-  search.value = 'theatre';
-  search.dispatchEvent(new window.Event('input'));
-  assert.deepEqual($$('[data-key]').map((r) => r.dataset.key), ['autoTheatre']);
-  search.value = 'wider';
-  search.dispatchEvent(new window.Event('input'));
-  assert.deepEqual($$('[data-key]').map((r) => r.dataset.key), ['chatWidth']);
-  search.value = 'zzzz';
-  search.dispatchEvent(new window.Event('input'));
-  assert.ok($('.empty'));
+test('Hide category shows sub-headings and descriptions', () => {
+  const { TF, $$, go } = openPanel();
+  go('Hide');
+  assert.deepEqual($$('main h2').map((h) => h.textContent), ['Home and browse', 'Sidebar and top bar', 'Channel and player', 'Chat']);
+  assert.equal($$('main .row').length, TF.schemaSections().find((s) => s.section === 'Hide').fields.length);
+  assert.ok($$('main .row .desc').length > 0);
+});
+
+test('search finds settings from any level; Escape clears, then goes back, then closes', () => {
+  const { TF, $, $$, key, search, go } = openPanel();
+  go('Menu');
+  search('theatre');
+  assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['autoTheatre']);
+  search('wider');
+  assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['chatWidth']);
+  search('zzz');
+  assert.match($('.empty').textContent, /No settings match/);
+  key($('.search'), 'Escape');
+  assert.equal($('.search').value, '', 'first Escape clears search');
+  assert.ok($('[data-key="panelTheme"]'), 'back on the category it was on');
+  key($('.search'), 'Escape');
+  assert.equal(TF.panel.view, 'all');
+  key($('.search'), 'Escape');
+  assert.equal(TF.panel.view, 'quick');
+  key($('.search'), 'Escape');
+  assert.ok(!TF.panel.isOpen());
+});
+
+test('keys inside the panel do not reach Twitch hotkeys', () => {
+  const { $, key, window } = openPanel();
+  let leaked = 0;
+  window.document.addEventListener('keydown', () => { leaked++; });
+  key($('.search'), 't', { altKey: true });
+  assert.equal(leaked, 0);
+});
+
+test('outside clicks close; clicks inside do not', () => {
+  const { TF, $, window } = openPanel();
+  $('main input').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
   assert.ok(TF.panel.isOpen());
+  window.document.getElementById('page').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
+  assert.ok(!TF.panel.isOpen());
 });
 
-test('presets apply and show as active', () => {
-  const { TF, $ } = openPanel();
+test('presets mark the active one; reset everything restores defaults', () => {
+  const { TF, $, $$, go } = openPanel();
+  go('Presets');
   $('[data-preset="focus"]').click();
   assert.equal(TF.settings.hideHomeFeed, true);
-  assert.equal($('[data-preset="focus"]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual($$('.preset[aria-pressed="true"]').map((b) => b.dataset.preset), ['focus']);
   $('[data-action="reset-all"]').click();
   assert.equal(TF.settings.hideHomeFeed, false);
 });
 
-test('Escape clears search first, then closes', () => {
-  const { TF, $, window } = openPanel();
-  const search = $('.search');
-  search.value = 'chat';
-  search.dispatchEvent(new window.Event('input'));
-  const esc = () => search.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }));
-  esc();
-  assert.equal(TF.panel.query, '');
-  assert.ok(TF.panel.isOpen());
-  esc();
-  assert.equal(TF.panel.isOpen(), false);
+test('reset section only touches that section', () => {
+  const { TF, $, go } = openPanel({ stored: { hideBits: true, squareAvatars: true } });
+  go('Look');
+  $('[data-action="reset-section"]').click();
+  assert.equal(TF.settings.squareAvatars, false);
+  assert.equal(TF.settings.hideBits, true);
 });
 
-test('menu theme follows Twitch dark mode in auto', () => {
-  const { TF, window } = loadTF();
-  assert.equal(TF.panelThemeFor('auto'), 'light');
+test('theme: auto follows Twitch dark mode, explicit choice wins; changes elsewhere refresh', () => {
+  const { TF, $, window, go } = openPanel();
+  assert.equal($('.panel').dataset.theme, 'light');
+  TF.panel.close();
   window.document.documentElement.classList.add('tw-root--theme-dark');
-  assert.equal(TF.panelThemeFor('auto'), 'dark');
-  assert.equal(TF.panelThemeFor('light'), 'light');
+  TF.panel.open();
+  assert.equal($('.panel').dataset.theme, 'dark');
+  go('Menu');
+  $('[data-key="panelTheme"] [data-value="light"]').click();
+  assert.equal($('.panel').dataset.theme, 'light');
+  TF.saveSettings({ panelTheme: 'dark' }); // e.g. another tab
+  assert.equal($('.panel').dataset.theme, 'dark');
 });
 
-test('gear button mounts in the top bar and respects its setting', () => {
-  const html = '<!doctype html><html><body><nav><div class="top-nav__menu"><div></div><div></div><div class="right"></div></div></nav></body></html>';
-  const { TF, window } = loadTF({ html });
+test('gear and Alt+U toggle the panel; gear follows its setting', () => {
+  const { TF, window } = loadTF({ html: TOPNAV });
+  TF.panel.init();
   TF.panel.syncNavButton();
   const gear = window.document.getElementById('untw-gear');
   assert.equal(gear.parentElement.className, 'right');
   gear.click();
   assert.ok(TF.panel.isOpen());
+  gear.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
+  gear.click();
+  assert.ok(!TF.panel.isOpen(), 'gear click closes instead of close-then-reopen');
+  const altU = () => window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'u', altKey: true, bubbles: true }));
+  altU();
+  assert.ok(TF.panel.isOpen());
+  altU();
+  assert.ok(!TF.panel.isOpen());
   TF.saveSettings({ navButton: false });
-  TF.panel.syncNavButton();
   assert.equal(window.document.getElementById('untw-gear'), null);
 });
 
@@ -113,4 +189,14 @@ test('the add-on toolbar message toggles the menu', () => {
   assert.ok(TF.panel.isOpen());
   listener({ type: 'untwitch:toggle-panel' });
   assert.equal(TF.panel.isOpen(), false);
+});
+
+test('header shows the icon when the build embeds one', () => {
+  const ctx = loadTF();
+  ctx.TF.panel.open();
+  assert.equal(ctx.TF.panel.root.querySelector('header img.logo'), null);
+  ctx.TF.panel.close();
+  ctx.TF.ICON_URL = 'data:image/png;base64,AAAA';
+  ctx.TF.panel.open();
+  assert.equal(ctx.TF.panel.root.querySelector('header img.logo').getAttribute('src'), 'data:image/png;base64,AAAA');
 });
