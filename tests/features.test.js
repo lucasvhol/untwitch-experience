@@ -184,3 +184,26 @@ test('markSideNav leaves a sidebar without a title row alone', () => {
   TF.features.markSideNav();
   assert.equal(window.document.querySelectorAll('[data-untwitch-foryou]').length, 0);
 });
+
+test('markSideNav never hides channel lists, even when the first button sits above them', () => {
+  // The first sidebar button is next to the followed list (no title row): tagging must bail out.
+  const html = `<!doctype html><html><body><nav id="side-nav"><div class="wrap">
+    <div><button><svg></svg></button></div>
+    <div class="list"><h3>Followed Channels</h3><div role="group">
+      <div><button>somestreamer</button><p>Just Chatting</p></div>
+      <div><button>other</button><p>Valorant</p></div></div></div>
+  </div></nav></body></html>`;
+  const { TF, window } = loadTF({ html, stored: { hideSideNavHeader: true } });
+  TF.features.markSideNav();
+  assert.equal(window.document.querySelectorAll('[data-untwitch-foryou]').length, 0);
+});
+
+test('markSideNav tags only the title text in an English sidebar', () => {
+  const html = `<!doctype html><html><body><div class="side-nav"><div class="side-nav-section">
+    <div class="hdr"><h2 class="t"><span>For You</span></h2><div><button data-a-target="side-nav-arrow"><svg></svg></button></div></div>
+    <div class="followed"><a href="/a"><img></a></div></div></div></body></html>`;
+  const { TF, window } = loadTF({ html });
+  TF.features.markSideNav();
+  const tagged = [...window.document.querySelectorAll('[data-untwitch-foryou]')];
+  assert.deepEqual(tagged.map((el) => el.className), ['t']);
+});

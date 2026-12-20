@@ -4,7 +4,7 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.3.1-9147ff?style=flat-square" alt="Version 0.3.1" />
+    <img src="https://img.shields.io/badge/version-0.3.2-9147ff?style=flat-square" alt="Version 0.3.2" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
     <img src="https://img.shields.io/badge/39_options_%2B_3_presets-2ea44f?style=flat-square" alt="39 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
