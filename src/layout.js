@@ -15,10 +15,17 @@ TF.LAYOUT_RULES = {
   // Home & browse
   hideHomeFeed: TF.hide(
     TF.onRoute('home', '.root-scrollable__wrapper > *:not(#untwitch-home-note)'),
+    TF.onRoute('home', '[data-untwitch-shelf]'),
     TF.onRoute('home', '.front-page-carousel'),
     TF.onRoute('home', '[data-a-target="front-page-carousel"]'),
     TF.onRoute('home', '.shelf-card__impression-wrapper'),
   ),
+  // Per-shelf hides: TF.features.markShelves tags each front-page row by what its cards link to (language-independent).
+  hideHomeCarousel: TF.hide(TF.onRoute('home', '.front-page-carousel'), TF.onRoute('home', '[data-a-target="front-page-carousel"]')),
+  hideHomeLiveRecs: TF.hide(TF.onRoute('home', '[data-untwitch-shelf="live"]')),
+  hideHomeCategoryRecs: TF.hide(TF.onRoute('home', '[data-untwitch-shelf="categories"]')),
+  hideHomeContinueWatching: TF.hide(TF.onRoute('home', '[data-untwitch-shelf="videos"]')),
+  hideHomeClips: TF.hide(TF.onRoute('home', '[data-untwitch-shelf="clips"]')),
   hideBrowseLink: TF.hide(
     'a[data-a-target="browse-link"]',
     '.top-nav__menu div:has(> a[data-a-target="browse-link"])',
@@ -46,6 +53,11 @@ TF.LAYOUT_RULES = {
     '.side-nav-section .tw-transition:has(.side-nav-card__avatar--offline)',
     '.side-nav-section [role="group"] > div:has(.side-nav-card__avatar--offline)',
   ),
+  hideSideNavHeader: TF.hide(
+    '.side-nav [data-a-target="side-nav-header-expanded"] h2',
+    '.side-nav [data-a-target="side-nav-header-expanded"] .side-nav-header-text',
+    '.side-nav .side-nav-header-text',
+  ),
   // Top bar
   minimalNav: `
     #root .top-nav { position: relative; height: 1rem !important; top: -4rem !important; transition: top ease-in-out 75ms; }
@@ -60,6 +72,18 @@ TF.LAYOUT_RULES = {
     'button[data-a-target="top-nav-get-bits-button"]',
     '.chat-input button[data-a-target="bits-button"]',
     '.gem-notif-icon',
+  ),
+  hideNotifications: TF.hide(
+    '.top-nav__menu .onsite-notifications',
+    '.top-nav__menu div:has(> .onsite-notifications)',
+    '.top-nav__menu [data-a-target*="notifications"]',
+    '.top-nav__menu [data-test-selector*="notifications"]',
+  ),
+  // "Turbo" is a brand name and stays untranslated, so TF.features.markTopNav tags the promo by its text too.
+  hideTurboPromo: TF.hide(
+    '.top-nav__menu [data-untwitch-turbo]',
+    '.top-nav__menu [data-a-target*="turbo"]',
+    '.top-nav__menu a[href*="/turbo"]',
   ),
   hideWhispers: TF.hide('body .whispers-open-threads', '.tw-core-button[data-a-target="whisper-box-button"]', '.whispers__pill',
     'button[data-a-target="whisper-box-button"]'),

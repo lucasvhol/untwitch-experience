@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadTF } = require('./helpers');
+const { loadTF, plain } = require('./helpers');
 
 test('redirectFor only redirects the bare front page', () => {
   const { TF } = loadTF();
@@ -94,4 +94,70 @@ test('home note appears only with the front page hidden, on the front page', () 
   TF.checkNavigation();
   TF.features.syncHomeNote();
   assert.equal(doc.getElementById('untwitch-home-note'), null);
+});
+
+test('linkKind maps Twitch links to shelf kinds', () => {
+  const { TF } = loadTF();
+  assert.equal(TF.linkKind('/somestreamer'), 'live');
+  assert.equal(TF.linkKind('/videos/123456'), 'videos');
+  assert.equal(TF.linkKind('/somestreamer/clip/Abc-123'), 'clips');
+  assert.equal(TF.linkKind('https://clips.twitch.tv/Abc'), 'clips');
+  assert.equal(TF.linkKind('/directory/category/just-chatting'), 'categories');
+  assert.equal(TF.linkKind('/directory/game/Fortnite'), 'categories');
+  assert.equal(TF.linkKind('/settings/profile'), '');
+});
+
+// Front page as it renders in pt-BR: titles are translated, so only links tell the rows apart.
+const homeHtml = `<!doctype html><html><body><main class="twilight-main"><div class="root-scrollable__wrapper">
+  <div class="front-page-carousel"><video></video></div>
+  <div id="s-live"><div><h2><a href="/directory/all">Canais ao vivo</a> que achamos que você vai gostar</h2></div>
+    <div><article><a href="/matty_ow"><img></a><a href="/matty_ow"><img class="avatar"></a><h3>stream</h3>
+      <a href="/directory/category/overwatch">Overwatch</a></article></div>
+    <button>Mostrar mais</button></div>
+  <div id="s-vods"><h2>Continuar assistindo</h2>
+    <article><a href="/videos/111"><img></a><a href="/rileycs_"><img></a><h3>67</h3></article></div>
+  <div id="s-cats"><h2><a href="/directory">Categorias</a> que achamos que vai gostar</h2>
+    <div><a href="/directory/category/deadlock"><img></a><a href="/directory/category/fortnite"><img></a></div></div>
+  <div id="s-clips"><h2>Clipes</h2><a href="/kaicenat/clip/Abc"><img></a><a href="/kaicenat"><img></a></div>
+  <div id="s-none"><h2>No cards yet</h2></div>
+</div></main></body></html>`;
+
+test('findShelves tags each front-page row by its links, in any language', () => {
+  const { TF, window } = loadTF({ html: homeHtml });
+  const doc = window.document;
+  const found = TF.findShelves(doc.querySelector('.root-scrollable__wrapper')).map(([el, kind]) => [el.id, kind]);
+  assert.deepEqual(plain(found), [['s-live', 'live'], ['s-vods', 'videos'], ['s-cats', 'categories'], ['s-clips', 'clips']]);
+  TF.features.markShelves();
+  assert.equal(doc.getElementById('s-cats').dataset.untwitchShelf, 'categories');
+  assert.equal(doc.getElementById('s-none').dataset.untwitchShelf, undefined);
+});
+
+test('per-shelf settings hide only their rows on the front page', () => {
+  const { TF, window } = loadTF({ html: homeHtml, stored: { hideHomeLiveRecs: true, hideHomeCategoryRecs: true, hideHomeCarousel: true } });
+  TF.onNavigate(() => {});
+  TF.features.markShelves();
+  TF.applyLayout();
+  const doc = window.document;
+  const shown = (id) => window.getComputedStyle(doc.getElementById(id)).display !== 'none';
+  assert.equal(shown('s-live'), false);
+  assert.equal(shown('s-cats'), false);
+  assert.equal(shown('s-vods'), true, 'continue watching stays');
+  assert.equal(shown('s-clips'), true);
+  assert.equal(window.getComputedStyle(doc.querySelector('.front-page-carousel')).display, 'none');
+});
+
+test('markTopNav tags the Turbo promo by its brand name and leaves other buttons alone', () => {
+  const html = `<!doctype html><html><body><nav><div class="top-nav__menu"><div></div><div class="right">
+    <button id="inbox" aria-label="Abrir notificações"></button>
+    <button id="promo"><span>Ganhe 40% de desconto para o Turbo · Termina em 2d 14h</span></button>
+    <a id="link" href="/turbo"></a><button id="untw-gear">Turbo</button></div></div></nav></body></html>`;
+  const { TF, window } = loadTF({ html, stored: { hideTurboPromo: true } });
+  TF.features.markTopNav();
+  const doc = window.document;
+  assert.ok(doc.getElementById('promo').hasAttribute('data-untwitch-turbo'));
+  assert.ok(doc.getElementById('link').hasAttribute('data-untwitch-turbo'));
+  assert.ok(!doc.getElementById('inbox').hasAttribute('data-untwitch-turbo'));
+  assert.ok(!doc.getElementById('untw-gear').hasAttribute('data-untwitch-turbo'));
+  TF.applyLayout();
+  assert.equal(window.getComputedStyle(doc.getElementById('promo')).display, 'none');
 });

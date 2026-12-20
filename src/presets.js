@@ -17,6 +17,7 @@ TF.PRESETS = Object.freeze({
     settings: {
       hideRecommendedChannels: true, hideStories: true, hidePrimeLoot: true, hideBits: true, hideLeaderboard: true,
       hideGiftButtons: true, hideCelebrations: true, hidePinnedHypeChat: true,
+      hideHomeCarousel: true, hideHomeLiveRecs: true, hideHomeCategoryRecs: true, hideHomeClips: true, hideTurboPromo: true,
     },
   },
   focus: {
@@ -26,7 +27,7 @@ TF.PRESETS = Object.freeze({
       hideHomeFeed: true, hideBrowseLink: true, hideViewerCounts: true, hideRecommendedChannels: true, hideStories: true,
       hideOfflineFollows: true, hidePrimeLoot: true, hideBits: true, hideExtensions: true, hidePanels: true,
       hideLeaderboard: true, hideGiftButtons: true, hideCelebrations: true, hideCommunityHighlights: true,
-      hidePinnedHypeChat: true,
+      hidePinnedHypeChat: true, hideTurboPromo: true, hideNotifications: true, hideWhispers: true, hideSideNavHeader: true,
     },
   },
 });

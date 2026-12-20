@@ -3,6 +3,11 @@
 TF.DEFAULTS = Object.freeze({
   // Home & browse
   hideHomeFeed: false,
+  hideHomeCarousel: false,
+  hideHomeLiveRecs: false,
+  hideHomeCategoryRecs: false,
+  hideHomeContinueWatching: false,
+  hideHomeClips: false,
   homeRedirect: 'off', // TF.ENUMS.homeRedirect
   stopHomeAutoplay: true,
   hideBrowseLink: false,
@@ -12,11 +17,14 @@ TF.DEFAULTS = Object.freeze({
   hideRecommendedChannels: true,
   hideStories: true,
   hideOfflineFollows: false,
+  hideSideNavHeader: false,
   // Top bar
   minimalNav: false,
   hidePrimeLoot: true,
   hideBits: false,
   hideWhispers: false,
+  hideNotifications: false,
+  hideTurboPromo: false,
   // Channel & player
   autoTheatre: false,
   skipMatureGate: false,
