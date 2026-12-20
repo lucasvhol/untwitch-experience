@@ -35,7 +35,8 @@ test('quick view lists every Hide option plus quick fields, grouped', () => {
   assert.deepEqual(plain(groups.map((g) => g.heading)), ['Home and browse', 'Sidebar and top bar', 'Channel and player', 'Chat', 'Behavior']);
   const keys = groups.flatMap((g) => g.fields.map((f) => f.key));
   for (const f of TF.schemaSections().find((s) => s.section === 'Hide').fields) assert.ok(keys.includes(f.key), f.key);
-  for (const k of ['homeRedirect', 'stopHomeAutoplay', 'autoTheatre', 'autoClaimBonus']) assert.ok(keys.includes(k), k);
+  for (const k of ['stopHomeAutoplay', 'autoTheatre', 'autoClaimBonus']) assert.ok(keys.includes(k), k);
+  for (const g of groups) for (const f of g.fields) assert.ok(f.short && f.short.length <= 18, `${f.key} has a short pill label`);
   assert.equal(new Set(keys).size, keys.length, 'no duplicates');
 });
 
@@ -45,23 +46,25 @@ test('opens on the quick toggles in a shadow root, search focused', () => {
   assert.equal($('[role="dialog"]').getAttribute('aria-labelledby'), 'untw-title');
   assert.equal(TF.panel.view, 'quick');
   assert.equal($('#untw-title').textContent, 'UnTwitch');
-  assert.equal($$('main .grid .row').length, TF.quickGroups().reduce((n, g) => n + g.fields.length, 0));
+  assert.equal($$('main .pill').length, TF.quickGroups().reduce((n, g) => n + g.fields.length, 0));
   assert.equal($('[data-action="back"]'), null, 'no back button on the first level');
   assert.ok(!$('header').textContent.includes('null'));
   assert.equal(TF.panel.root.activeElement, $('.search'));
 });
 
-test('quick toggles apply instantly, persist and keep focus', () => {
+test('quick pills toggle instantly, persist and keep focus', () => {
   const { TF, $, window } = openPanel();
-  const input = () => $('[data-key="hideChatMessages"] input');
-  input().focus();
-  input().click();
+  const pill = () => $('.pill[data-key="hideChatMessages"]');
+  assert.equal(pill().textContent, 'Messages');
+  assert.match(pill().title, /Chat messages/);
+  pill().focus();
+  pill().click();
   assert.equal(TF.settings.hideChatMessages, true);
   assert.equal(JSON.parse(window.localStorage.getItem('untwitch.settings')).hideChatMessages, true);
-  assert.equal(input().checked, true, 're-rendered with new value');
-  assert.equal(TF.panel.root.activeElement, input(), 'focus kept after re-render');
-  $('[data-key="homeRedirect"] [data-value="following"]').click();
-  assert.equal(TF.settings.homeRedirect, 'following');
+  assert.equal(pill().getAttribute('aria-checked'), 'true', 're-rendered with new value');
+  assert.equal(TF.panel.root.activeElement, pill(), 'focus kept after re-render');
+  pill().click();
+  assert.equal(TF.settings.hideChatMessages, false);
 });
 
 test('All settings shows categories; a category opens its options; back returns', () => {
@@ -120,7 +123,7 @@ test('keys inside the panel do not reach Twitch hotkeys', () => {
 
 test('outside clicks close; clicks inside do not', () => {
   const { TF, $, window } = openPanel();
-  $('main input').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
+  $('main .pill').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
   assert.ok(TF.panel.isOpen());
   window.document.getElementById('page').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
   assert.ok(!TF.panel.isOpen());

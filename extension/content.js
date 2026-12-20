@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-const TF = {"ICON_URL": "data:image/png;base64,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", "PLATFORM": "extension", "VERSION": "0.4.0"};
+const TF = {"ICON_URL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARJklEQVR42u2baWxc13XHf+e+NzMc7pRoinJcC5YdLZa3JA2a2olJqagRG5XlLMxWIECToK0kqins1imCIh+KFEHgZpNkt02RbmjSJJIXLbDRFIgrR3ICJIjTJKK1WbVrUzI3UVyGs717Tz+8NzNvNpKSbMBAdQeXw3nLffeee5b/WR5cbVfb1fb/ucll3zc0ZAbGx+WtsIgjfX3Kvn0O0DefYEND3lt1N4fCucmbxQEeYAHWrLm9O9Wm78Fxh3W6GkwScSH1NRzTAC7627gt55yJfru68wZQXFGF1/Hk55qb//HZs2dnauf6BhFgyIN99voNG1YnNfFnYD5ujFntKOIIiBZeP1rtMW3w1Mu5pnxMMHgYEjino6j7TtEPvvrKyMjrDA157Ntnr5wAAwM+R44EN9y06UOe7+/1jOlfCC6C4tq8a1yrtwLBvzIFJNF6dPlCLIAjYMFeIBOMG4yY1kQ3zrnzNgiGz54+/sRyiCBLCJXHvn32hnU370z4qb1Fm8W6YrCh4z7vlvYPSF9iEy1ed8Rxi+y+Ro+S5jsqGieGlqkipd9KPZuIJedmGMv/iuOZp/TE/DPWk4SfMGmKtrDzf04df2wpIshSbH/juo0PeF7LkwWbsa3eSnl/71+bde2bUYVAwWlpwk2GLc1VmnPzsppGfyT+FEEA34Tjn5j/If8x+XmXtdOa9Fu9QpB/4OVTLx4oreVSCGAAveGGW/q8pBlxFHpS0qUfW/1t099yI5mgiGDCx8dWVlqcRpOrXa6UrpNlEkFiI0QE0AaUUXGoKu1egnOFM3zv/O+7nJsTj8QFrNl45swvJms0TNVCG4j9gAFUfH3YeN4K64r2/b2PmP7UjWSCAh4JDF54u0rYy/tR+q7QV2rkXWp2QCI6Su2OaHzxlT0XFcofMRh8PHzmbYHVyZu4Z+WXjXV563neSmeChwEdGBjwlssBAujate/qMongTF5nVm5o28oHV+2WrA0w+OW9XZJnay+Uak4QqVb6WmMFBNAGVqJapUhsaxWnAWkvwRNju9yJzGFpkc5JQ/7GkydPzlE/owYcMDQUHvMLdxrP9KKim9o/JBpjZ61lwehTno4oYgRPYj3+m/DbxM4baq6PhMxrMI5vKvdXT0WQCCFsav+wAdQY7xor/m9Hi6tbb539GhgflyMhW77TEWhHot/1J281gSsNXq2XwsmHLVCHQ0iIYB1k7AUEr6LiSywtZby0pCmqImx5A7QsDinTUcVKgqHohFXJW2j3VrkiGVEr7wJ+MDAwLkeOLEGAmLT1O4rSYlaQMp2o1k5UQ7jlChycepBb2j/MxtbN5DRgNpjg0PhnmQ1exZNUveqSywE98d+Ko0iL181H+r5Lq9eFjXOoQkq6aDW9TLsZQRKrm62zOQFUfJSywqmVHkUxAgcnH+R4Zh+vLBzDX/UYG9ruZLqQZd69zpw7jzpwtaj0SpCgQsK0lqejWqNDqHCCiAEBz5jEJROgyhSJNjku3Ny2jZezRwnI8dTEdra6R7m98718rP87PDH2h3Qn1tBiOnDqGkO/WswgjZikBIwUTwyj+f9muvgyRhINzKVU4Q50EZdjUQIIuhh0EQyBc9zcdg++SXJgYheBy3F4ahjP28uG9Hv54Kp/osPrIyUSzkFi2l9jmrwRjtLGgDJl4PHxv2CiMBIzt2XJaKBTBLcIBcwi2qeiY7Wkx6Tu9rzCxrZBtq7cTcKkCFyOJ8/v4MXMUfpTq7BqWXCWvFry1pJ3lpyt/M5ZS85FXcPvfOxYXis95wrknMVpAJgIQ0R2UesBVGgVSr7jpRKgwXbElZmiJAxkgknOZV/ljq7N/N41uxF8nClweGoXL84dJW380CyGxg+RqGMq4i4GEQ+jHia6zkTyK4CoiY55EQCrzCa+69JIwS7RmhKgim0qYK9K3gKX59DEME9MfpLzhXNsah1kW98eEl6Kgsvy1Nh2zmSfp83zw12L+QMGIW08WjwvtOdaZc7D8+LRIuF5Vcq9boVaEXNRrTa3sqgKaE6ACtvUzCwCOkaEBbvATPAK08VX+N65P2Cs+Bq3d23m3p6vIephTZGDkzs4OXeUVuPjCFAcSYHR/C94fGKY/WM7Gc29QMKERHc4/Oj8/vFh9o/vZDQfntdIkSrVOEJjhK2gZmnoOVyGCFAvY6WbRTDik5Q2posv8fj4Z3gt8xq3tm1hW/9efElSCLI8NbGd09ljtBofq0WMwJwd5dfz+/n1/D5mg9EIv4UfD5gNRvn1/D5+Nb+fmdj5ZkIqtdRAQyWpiy/SLDdcUsZgMQdFNZyw04CUdDKVO82+sU8xbke5vX0z9/Z8HYOPSsCBiR2cmjtKm0mhOJwqCU3T5vVi8MurKI1t8Gkx3aRNNx6JGl9CqixqtQ7QRTdt+QQwjYghTRCdYCmSNJ1ctGfZP/ZpXs28yu0dW3hg9aN44hPYHAendvJS7hg+hmuTt9GXvpkFO1WB2CWFHgVBHBaHq+y8NJb/5t7d0lRYnhWo1lFoLUEin9ZRJCkdTOZO8/jEp3ndvsqmtkHu6/kGnkngKPDk2HZG5n7Eda3X84Heb9KduIGiZBqi37gDodIAJUq1elKp8Q7lSjjANaKuLuFPSygOXhcXgjMcHP8s0/l5NnVuYduqRwGD1TxPT+/il7PPsTr1Nob6/4Uucz2BowrYhK5XaPqogzyLMEJJlKR2MZfMAa7ata/Ynwp6ix/TaiIkaGW2eI6iFsg5x9tbBri/dy+eJCnYLIcnhjmeOcr1yfW8reVdBEqVKDgtknMXydqLOC00DpTEflT0UixmcEU6gDpXu3rxDbmgEgZTdfiSiLx6w4IrsrFtM1t792AkgaXAgbEdnFg4RkrASRAtJITNnf513NbxUW7r+Cid3m9gtYYPpBR0kzJSrYpWVKkNc+m+gGtwkxL352uFUaiyvCKhExVd4olPxgVsaBsE2cvB8WEcRZ4a38G2ax5jXdtdLNgAIz4B8LaWO1iT3o0ARQ27iAENUaWiVbFFlTgXLj/rsTwOkAaiFzO+cfssESEaWW1jfBY0YEPrIPf37UXEw5Ln4OQOTmeOVRAj4NCyP+Ai84uGAKygc+XYYFkBUh2UrdpMaS4MiyBB10Tm4hZGF6W21FohBaM+Cy4iQu9eDAmsy3NgcgenMsdoLRNBMJHfEMqfpUV8npv+O87mniUpnRR0vt59VqmjgLk8JVivaqUOeUmVL6pVdldqIFT8oSERNrYNsq2kEyIinM48T5upcEKo0Bxp43Fs9h947uKX8DRFQed4Z8enaPc7cerK3IBoFGEO7WKoDI1cFgG0yQJKvCayNBhRLA6L1nQjESe0DXJ/7x6M+CERJrZzOlshgoqjxRieu/BNjlz4Iq3eSrJumvd2/Tl39+yIlKOpzEdqMMQbqgOkybCxh1YDmDBo2SIeKfFJiUfKhF2UMhHWtQ+ytXc3RiKwNP7HnMwco9X3SQj8dPY7PDvzBdKmlwV3gbtXfI6BFTvJORvlJppE4yserF5+SCwWg63lbtXmdwiGgsvwzNSDeCTDUURQtaS8DgZ7Pk9S0oBBFW7p2IKYPRwYG8ZS4ND0MFtlL+tb7+K69Du5Lv2bvJb9GYPdX2CgewdZZys5SWmgq6RKD8llEUBiykyqSVGnGOPatyQ61hU4kTlcZSGcBrT6K7ir60FSJkUKw8/nvst16Xdza+sgrm83T0/9KUGQ5anx7Tyw6m+5o+su7tWv87+553l35yfJOheG22uSJRLHq7HdWSwe4C8qHdJEvWt1cKS5wRVS0hWTIMFhSZku1DlSGI7OfYv/nPxLViVv48Or/pF3dG0B/TqHJnahpsjhqWHU7WZD6/voS95EQbUuP9FQZV+pN+jqRKvermuMt6TphGzk1ZV6EcXS6q/guQvf4odTf0WHt5rp4ks8MfEZRhdGubVtC/ev2oNvEhSCLAcndnI6fwzfgKqNQfFG69RqB+mNUIIq9Z5XbfBBl5l5VFE8TXJ0+iv8aO5LpKQTq0WSpoPJ/Cm+P/Ypxt053tG5hXt7vhHGE0yRAxM7OTkbRpYsQYMMa2meckm1L0sSQIQld7mpwdF6ZOSRIGMn+ens3+Nra3lUpwEp08lF+xL7X/8MZ+Ze5Jb2zWzrfxQRn2IUTzid/TFp8bEaVOhP48SK1OebrywkVpWVLRc+eFF62ovqdaIufhThraS/46o5adoxkaNUihQrSkq6OJ97gdHCCwQ41qcH2NqzB08SqBRDnJA5Vg2WGmWVrjgitMjWxiOzeZ0lpzPkq/oseXeRvM5WKiKiGL2IIHjkdZaszpAndo/OknGT/O7KL/Luzk9QcLBgAza0D3L/NXsBj8DlODS1k1OZUBy0pONjilkuAQj5i1HGlUyKVHOCiOBQkl4b9678CoHLV/KHZQxkyLt5fnTxyxTsPCKVR+V1ht/q3M51LXdQUFuOQDu1tEgXa1vvIh9peyOGBQ1Y1zrA/Sv3cGhyF0WX49DULu6VR7gp/TsE6mKWIZZyWkYlSlMCqNNwTGmm0QRfkqxv3VJXDBOmzSFjizw/87UwkYogAjm9yF1dDzHYs6sqXRb/t6BhjaDW+A7r2wZR9nB48k+Yc+cYyRzk7ektNVOTGB4J//cuCwdIVACoFlUXKcPqPKECebX1qXNRjAp5Oxv671ExQ8ZO8b6ehxnsGSbrgnA0V09YI6bOpnsxB8rK3/Di/AHuW/EINgbMKtBPItGwJee8eOnpcfS8iKcL9gJ5O0ub3xvLvsQjRF5InJoyNxPJukio6HJ6kfd1P8zdXeHiw1SZNK0ZaJQA8sRnQR3r0/ewvuUeLOAiAsdLbIzAgp1hIZjEGF8VPbdsJXikry8Ue8PPDb5k7LgZLxzHFy3n+XUZiRPVkvY3LLgp7ux8iIGeYfKEi18MpWjNmBrrooaihjWqLiJ0nIhhZkkZL/yKjBs3Bk+spz8DOHKkbxlVYmHVNUE+87y1dhJBji88rrJEaZQ2KHJQhayb4u6ez3F39zA5DUKJVGmS1qkPOsRzkmX7LibqMXmP5QxEheOZ/U6MiLV2LC32J9Hi3HLMoA4MDPhnz56dcdb+a9rvlhPzT9sT88/SZsJgZgN9WLd4EQgkz52dD3F312fJY+sWr7Xb2wh3NOM0rY8BWoq0ez4nFp7lVOYZl/a6RbH/PDIyMj8wMOA38eSbioauve22a6Sgx1WDlSlp14/0/5u5tmUdGRvEylCkXL0BlQJJjap5fTEEGvntTR7XiLfqKmWkseyFCROHAm3G41z+JN8f+6Qr6JwY9SdF8zefOnVqqhkw8JrDnyFveuzZ+a6VvScTXsvHC27Oncg8Tae3Rq5NvR1fTBSSlga8LBXvTxyIYXnANDaC1Fm3BgnR0LqkjCEhhpH5H3BwYpfL66wmTNoUg/zHXjp98hdhqexIQ694ERM5ogwNeRefO3Kiq6dnPOGntxY1KyPzB4Ox4gkxJCUp7XiSjBXiuMj8RFFhiSmDyJ90VTyvdTIQBk5cdZajFF3V6mdYArJ2kleyP+a/ph/R52f2WMR6vmkxNij80dkzL/47Q0MeI5dVLB21qNr6xnUbHxAv8Zgn3uqsvYiqunavz6XNiqgWsAnv1mVUpMZmU68U68ZpXK7k1JJ1U2TspBHBpP1urLOjQSHY8fJLIwdLpf6XEPFvSgUP9tk1a27uT6S9h8B8woi51hFEL0y8Wa/qLFWUK5HT5YPqa9bZb2tRvnr27C/H37gXJqrFxQKsXbu2SxLt7xHVOxSuNcYkcYuHnuImx9WYH1d3Ll6gY2penHHEXpkpYDgH7gWC/E/OnDkzWzvXN35L3sIvTfEmvzRVc9+QGRh4i7w2d6RPI5CjXG1X29V2tV1C+z9QOV4bdzD14QAAAABJRU5ErkJggg==", "PLATFORM": "extension", "VERSION": "0.5.0"};
 
 /* core.js: settings store, DOM helpers, route tracking. */
 
@@ -315,7 +315,7 @@ TF.LAYOUT_RULES = {
   ),
   hideViewerCounts: TF.hide(
     '.side-nav-card__live-status span',
-    'p[data-a-target="animated-channel-viewers-count"]',
+    '[data-a-target="animated-channel-viewers-count"]',
     '[data-a-target="channel-viewers-count"]',
     '.tw-media-card-stat',
   ),
@@ -325,8 +325,8 @@ TF.LAYOUT_RULES = {
   hideRecommendedChannels: TF.hide(
     '.side-nav .recommended-channels',
     '.side-nav .side-nav-section + .side-nav-section:not(.online-friends):not(.bd--shelf)',
-    '.side-nav-section[aria-label*="ecommended"]',
-    '.side-nav-section[aria-label*="Live Channels"]',
+    // Every section except the followed one (aria-labels are translated, the followed header class is not).
+    '.side-nav .side-nav-section:not(:has(.followed-side-nav-header))',
   ),
   hideStories: TF.hide(
     '#side-nav [class*="storiesLeftNavSection"]',
@@ -336,11 +336,7 @@ TF.LAYOUT_RULES = {
     '.side-nav-section .tw-transition:has(.side-nav-card__avatar--offline)',
     '.side-nav-section [role="group"] > div:has(.side-nav-card__avatar--offline)',
   ),
-  // TF.features.markSideNav tags the title next to the collapse arrow, whatever its markup or language.
-  hideSideNavHeader: TF.hide(
-    '[data-untwitch-foryou]',
-    '.side-nav [data-a-target="side-nav-header-expanded"] h2',
-  ),
+  hideSideNavHeader: TF.hide('.side-nav .side-nav__title'),
   // Top bar
   minimalNav: `
     #root .top-nav { position: relative; height: 1rem !important; top: -4rem !important; transition: top ease-in-out 75ms; }
@@ -375,7 +371,7 @@ TF.LAYOUT_RULES = {
     '.video-player .extension-taskbar', '.video-player .extension-container', '.video-player .extensions-dock__layout',
     '.video-player .extensions-notifications', '.video-player .extensions-video-overlay-size-container',
   ),
-  hidePanels: TF.hide('.channel-panels', '.channel-panels-container', '[data-test-selector="channel-panels"]'),
+  hidePanels: TF.hide('#live-channel-about-panel', '.channel-panels', '.channel-panels-container'),
   hideLeaderboard: TF.hide(
     '.pinned-cheer', '.pinned-cheer-v2', '.channel-leaderboard', '.channel-leaderboard-marquee',
     'div[data-test-selector="channel-leaderboard-container"]',
@@ -483,7 +479,8 @@ TF.sortRedirect = function sortRedirect(pathname, search, mode) {
 
 /** Selectors for elements the features click. Kept together so a Twitch rename is a one-line fix. */
 TF.SEL = Object.freeze({
-  theatreButton: 'button[data-a-target="player-theatre-mode-button"]',
+  // The live player's theatre button has no data-a-target; its label is translated but always ends in "(alt+t)".
+  theatreButton: 'button[data-a-target="player-theatre-mode-button"], button[aria-label*="alt+t" i]',
   theatreActive: '.persistent-player--theatre, .channel-page__video-player--theatre-mode, .video-player--theatre',
   matureGate: [
     'button[data-a-target="content-classification-gate-overlay-start-watching-button"]',
@@ -519,24 +516,20 @@ TF.shelfKind = function shelfKind(shelf) {
 };
 
 /**
- * Front-page shelves: each row has exactly one <h2> title. The shelf is the largest ancestor of that title that holds
- * no other <h2>. Returns [element, kind] pairs. Pure DOM read (unit-tested).
+ * Front-page shelves. Rows are the children of the shallowest element (inside the front page's main content) that has
+ * at least two children with a heading. Card titles are headings too, so the shallowest match is the row list, not a
+ * card grid. Returns [row, kind] pairs. Pure DOM read (unit-tested against the live page structure).
  */
 TF.findShelves = function findShelves(root) {
-  const out = [];
-  for (const h2 of root.querySelectorAll('h2')) {
-    let node = h2;
-    while (node.parentElement && node.parentElement !== root && node.parentElement.querySelectorAll('h2').length === 1) {
-      node = node.parentElement;
-    }
-    const kind = TF.shelfKind(node);
-    if (kind) out.push([node, kind]);
+  const main = root.querySelector('[data-a-target="front-page-main-content"]') || root;
+  const hasHeading = (el) => !!el.querySelector('h2, h3');
+  let list = null;
+  for (const el of [main, ...main.querySelectorAll('*')]) {
+    if ([...el.children].filter(hasHeading).length >= 2) { list = el; break; }
   }
-  return out;
+  if (!list) return [];
+  return [...list.children].map((row) => [row, TF.shelfKind(row)]).filter(([, kind]) => kind);
 };
-
-/** Longest text a sidebar title row may hold; any language's "For you" fits. */
-TF.MAX_TITLE = 40;
 
 TF.features = {
   /** Channel we already applied theatre mode to, so a manual exit sticks while you stay on it. */
@@ -566,8 +559,7 @@ TF.features = {
     if (this.theatreFor === route.channel) return true;
     const btn = document.querySelector(TF.SEL.theatreButton);
     if (!btn) return false; // player not rendered yet
-    const label = (btn.getAttribute('aria-label') || '').toLowerCase();
-    const active = !!document.querySelector(TF.SEL.theatreActive) || label.startsWith('exit');
+    const active = !!document.querySelector(TF.SEL.theatreActive);
     if (!active) btn.click();
     this.theatreFor = route.channel;
     return true;
@@ -622,32 +614,6 @@ TF.features = {
     return true;
   },
 
-  /**
-   * Tag the sidebar title ("For you" / "Para você") for hideSideNavHeader. The title shares a row with the collapse
-   * arrow: climb from the arrow to the first ancestor holding other text. That row must be header-sized (short text,
-   * no links, images or list items), otherwise it is not a title row and nothing is tagged. Inside it, only short
-   * text-only elements are tagged, so this option can never hide a channel list.
-   */
-  markSideNav() {
-    const side = document.querySelector('#side-nav, .side-nav, #sideNav');
-    if (!side || side.querySelector('[data-untwitch-foryou]')) return;
-    const arrow = side.querySelector('[data-a-target="side-nav-arrow"]') || side.querySelector('button');
-    if (!arrow) return;
-    let row = arrow;
-    while (row.parentElement && row.parentElement !== side && row.textContent.trim() === arrow.textContent.trim()) {
-      row = row.parentElement;
-    }
-    const title = row.textContent.replace(arrow.textContent, '').trim();
-    if (row === arrow || !title || title.length > TF.MAX_TITLE) return;
-    if (row.querySelector('a, img, li, [role="group"]') || row.querySelectorAll('button').length > 1) return;
-    const isText = (el) => !el.contains(arrow) && !el.matches('a, button, img, svg')
-      && !el.querySelector('a, button, img, svg') && el.textContent.trim().length > 0;
-    for (const el of row.querySelectorAll('*')) {
-      const parent = el.parentElement;
-      if (isText(el) && !(parent && parent !== row && isText(parent))) el.setAttribute('data-untwitch-foryou', '');
-    }
-  },
-
   /** Tag the Turbo upsell in the top bar (a button or link whose text says "Turbo") for the hideTurboPromo rule. */
   markTopNav() {
     const menu = document.querySelector('.top-nav__menu');
@@ -690,7 +656,6 @@ TF.features = {
     for (const stop of this.stopTimers) stop();
     this.watchShelves();
     this.markTopNav();
-    this.markSideNav();
     this.stopTimers = [
       this.until(() => this.applyTheatre()),
       this.until(() => this.syncHomeNote()),
@@ -709,7 +674,7 @@ TF.features = {
     });
     setInterval(() => this.skipMatureGate(), 1000);
     setInterval(() => this.claimBonus(), 5000);
-    setInterval(() => { this.markTopNav(); this.markSideNav(); }, 2000); // the top bar re-renders (login, theme, promos) without navigation
+    setInterval(() => this.markTopNav(), 2000); // the top bar re-renders (login, theme, promos) without navigation
   },
 };
 
@@ -776,43 +741,43 @@ TF.presetSettings = function presetSettings(name, current) {
 TF.SETTINGS_SCHEMA = [
   { section: 'Hide', icon: 'hide' },
   { heading: 'Home and browse' },
-  { key: 'hideHomeFeed', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
-  { key: 'hideHomeCarousel', label: 'Featured stream carousel' },
-  { key: 'hideHomeLiveRecs', label: 'Recommended live channels', desc: '"Live channels we think you\u2019ll like" and similar rows' },
-  { key: 'hideHomeCategoryRecs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"' },
-  { key: 'hideHomeContinueWatching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
-  { key: 'hideHomeClips', label: 'Clip rows' },
-  { key: 'hideBrowseLink', label: 'Browse tab' },
-  { key: 'hideViewerCounts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
+  { key: 'hideHomeFeed', short: 'Whole front page', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
+  { key: 'hideHomeCarousel', short: 'Carousel', label: 'Featured stream carousel' },
+  { key: 'hideHomeLiveRecs', short: 'Live recs', label: 'Recommended live channels', desc: '"Live channels we think you\u2019ll like" and similar rows' },
+  { key: 'hideHomeCategoryRecs', short: 'Category recs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"' },
+  { key: 'hideHomeContinueWatching', short: 'Continue watching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
+  { key: 'hideHomeClips', short: 'Clips', label: 'Clip rows' },
+  { key: 'hideBrowseLink', short: 'Browse tab', label: 'Browse tab' },
+  { key: 'hideViewerCounts', short: 'Viewer counts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
   { heading: 'Sidebar and top bar' },
-  { key: 'hideSideNav', label: 'Whole sidebar' },
-  { key: 'hideRecommendedChannels', label: 'Recommended channels', desc: 'Your followed channels stay' },
-  { key: 'hideStories', label: 'Stories' },
-  { key: 'hideOfflineFollows', label: 'Offline followed channels' },
-  { key: 'hideSideNavHeader', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
-  { key: 'hidePrimeLoot', label: 'Prime Gaming loot' },
-  { key: 'hideBits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat' },
-  { key: 'hideWhispers', label: 'Whispers' },
-  { key: 'hideNotifications', label: 'Notifications inbox' },
-  { key: 'hideTurboPromo', label: 'Turbo offers', desc: 'Discount banners and the Turbo button in the top bar' },
+  { key: 'hideSideNav', short: 'Whole sidebar', label: 'Whole sidebar' },
+  { key: 'hideRecommendedChannels', short: 'Recommended', label: 'Recommended channels', desc: 'Your followed channels stay' },
+  { key: 'hideStories', short: 'Stories', label: 'Stories' },
+  { key: 'hideOfflineFollows', short: 'Offline follows', label: 'Offline followed channels' },
+  { key: 'hideSideNavHeader', short: '"For you" title', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
+  { key: 'hidePrimeLoot', short: 'Prime', label: 'Prime Gaming loot' },
+  { key: 'hideBits', short: 'Bits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat' },
+  { key: 'hideWhispers', short: 'Whispers', label: 'Whispers' },
+  { key: 'hideNotifications', short: 'Inbox', label: 'Notifications inbox' },
+  { key: 'hideTurboPromo', short: 'Turbo', label: 'Turbo offers', desc: 'Discount banners and the Turbo button in the top bar' },
   { heading: 'Channel and player' },
-  { key: 'hideExtensions', label: 'Extension overlays', desc: 'Panels and overlays drawn over the player' },
-  { key: 'hidePanels', label: 'Channel panels', desc: 'The About section under the player' },
-  { key: 'hideLeaderboard', label: 'Gift and cheer leaderboards' },
-  { key: 'hideGiftButtons', label: 'Gift sub buttons' },
-  { key: 'hideCelebrations', label: 'Celebration effects' },
+  { key: 'hideExtensions', short: 'Extensions', label: 'Extension overlays', desc: 'Panels and overlays drawn over the player' },
+  { key: 'hidePanels', short: 'About panels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
+  { key: 'hideLeaderboard', short: 'Leaderboards', label: 'Gift and cheer leaderboards' },
+  { key: 'hideGiftButtons', short: 'Gift subs', label: 'Gift sub buttons' },
+  { key: 'hideCelebrations', short: 'Celebrations', label: 'Celebration effects' },
   { heading: 'Chat' },
-  { key: 'hideChatMessages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
-  { key: 'hideCommunityHighlights', label: 'Highlight banners', desc: 'Hype trains, polls, predictions and drops above chat' },
-  { key: 'hidePinnedHypeChat', label: 'Pinned Hype Chats and recent events' },
+  { key: 'hideChatMessages', short: 'Messages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
+  { key: 'hideCommunityHighlights', short: 'Highlights', label: 'Highlight banners', desc: 'Hype trains, polls, predictions and drops above chat' },
+  { key: 'hidePinnedHypeChat', short: 'Hype Chat', label: 'Pinned Hype Chats and recent events' },
   { section: 'Behavior', icon: 'player' },
-  { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']], quick: true },
+  { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']] },
   { key: 'directorySort', label: 'Sort categories by', desc: 'Default order of live channels in a category; Twitch\u2019s menu still changes it',
     type: 'select', options: [['off', 'Twitch'], ['RELEVANCE', 'For you'], ['VIEWER_COUNT', 'Most viewers'], ['VIEWER_COUNT_ASC', 'Fewest'], ['RECENT', 'Newest']] },
-  { key: 'stopHomeAutoplay', label: 'Stop front-page autoplay', desc: 'Pauses the featured stream carousel', quick: true },
-  { key: 'autoTheatre', label: 'Theatre mode by default', desc: 'Once per channel visit; leaving it sticks', quick: true },
+  { key: 'stopHomeAutoplay', short: 'Stop autoplay', label: 'Stop front-page autoplay', desc: 'Pauses the featured stream carousel', quick: true },
+  { key: 'autoTheatre', short: 'Theatre mode', label: 'Theatre mode by default', desc: 'Once per channel visit; leaving it sticks', quick: true },
   { key: 'skipMatureGate', label: 'Skip the mature content warning', desc: 'Clicks "Start Watching" for you' },
-  { key: 'autoClaimBonus', label: 'Auto-claim channel points bonus', quick: true },
+  { key: 'autoClaimBonus', short: 'Claim bonus', label: 'Auto-claim channel points bonus', quick: true },
   { section: 'Chat', icon: 'chat' },
   { key: 'chatWidth', label: 'Chat width', type: 'select', options: [['default', 'Default'], ['narrow', 'Narrow'], ['wide', 'Wide'], ['wider', 'Wider']] },
   { key: 'chatFontSize', label: 'Chat text size', type: 'select', options: [['default', 'Default'], ['small', 'Small'], ['large', 'Large'], ['huge', 'Huge']] },
@@ -916,7 +881,7 @@ TF.quickGroups = function quickGroups() {
   for (const s of TF.schemaSections()) {
     if (s.section === 'Hide') groups.push(...s.groups.map((g) => ({ heading: g.heading || 'Hide', fields: g.fields })));
   }
-  const extra = TF.SETTINGS_SCHEMA.filter((f) => f.quick);
+  const extra = TF.SETTINGS_SCHEMA.filter((f) => f.quick && f.type !== 'select');
   if (extra.length) groups.push({ heading: 'Behavior', fields: extra });
   return groups;
 };
@@ -926,7 +891,7 @@ TF.PANEL_CSS = `
   * { box-sizing: border-box; }
   ${TF.themeCss('.panel')}
   .panel {
-    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(600px, calc(100vw - 32px));
+    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(520px, calc(100vw - 32px));
     max-height: calc(100vh - 72px); display: flex; flex-direction: column; overflow: hidden;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
     font: 13px/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; animation: pop .1s ease-out;
@@ -947,9 +912,14 @@ TF.PANEL_CSS = `
   svg { display: block; }
   main { overflow-y: auto; padding: 2px 14px 12px; }
   h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 12px 0 2px; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
-  .grid .row { padding: 4px 0; min-height: 30px; border: 0; }
-  .grid .row.wide { grid-column: 1 / -1; }
+  .hint { color: var(--fg2); font-size: 12px; margin: 8px 0 0; }
+  .group { margin-top: 10px; }
+  .group h2 { margin: 0 0 6px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { border: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: inherit; font-size: 12.5px;
+    padding: 4px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .1s, border-color .1s; }
+  .pill:hover { border-color: var(--fg2); }
+  .pill[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .list .row:last-child { border-bottom: 0; }
   .label { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
@@ -964,9 +934,6 @@ TF.PANEL_CSS = `
   .cat .txt span { color: var(--fg2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat .chev { color: var(--fg2); flex: none; }
   ${TF.CONTROLS_CSS}
-  .grid .switch { width: 32px; height: 18px; border-radius: 9px; }
-  .grid .switch::after { width: 12px; height: 12px; }
-  .grid .switch:checked::after { transform: translateX(14px); }
   .seg button { font-size: 12px; padding: 4px 9px; }
   .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
   .preset { text-align: left; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); border-radius: 10px;
@@ -977,7 +944,7 @@ TF.PANEL_CSS = `
   .preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } h1 { display: none; } }
+  @media (max-width: 520px) { h1 { display: none; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 `;
 
@@ -1119,14 +1086,23 @@ TF.panel = {
     else main.append(...this.renderSection(this.view));
   },
 
+  /**
+   * Quick view: each group is a wrap of pill toggles with short labels (full label and description in the tooltip),
+   * so ~30 options fit in a glance. A highlighted pill means "on" (hidden, for Hide options).
+   */
   renderQuick() {
-    return TF.quickGroups().flatMap((g) => [TF.el('h2', { text: g.heading }), TF.el('div', { class: 'grid' }, g.fields.map((f) => {
-      const id = `untw-${f.key}`;
-      return TF.el('div', { class: f.type === 'select' ? 'row wide' : 'row', 'data-key': f.key, title: f.desc || null }, [
-        TF.el('label', { class: 'label', for: id, text: f.label }),
-        this.renderControl(f, id),
-      ]);
-    }))]);
+    const pill = (f) => TF.el('button', {
+      class: 'pill', type: 'button', role: 'switch', 'aria-checked': String(!!TF.settings[f.key]), 'data-key': f.key,
+      title: f.desc ? `${f.label}: ${f.desc}` : f.label, text: f.short || f.label,
+      onclick: () => TF.saveSettings({ [f.key]: !TF.settings[f.key] }),
+    });
+    return [
+      TF.el('p', { class: 'hint', text: 'Highlighted items are hidden. Hover for details; All settings has everything.' }),
+      ...TF.quickGroups().map((g) => TF.el('div', { class: 'group' }, [
+        TF.el('h2', { text: g.heading }),
+        TF.el('div', { class: 'pills' }, g.fields.map(pill)),
+      ])),
+    ];
   },
 
   /** Category list: Presets first, then every schema section with a preview of what it holds. */
@@ -1210,7 +1186,8 @@ TF.panel = {
     main.scrollTop = scroll;
     if (active && active.classList && active.classList.contains('search')) return; // header is not re-rendered
     let target = null;
-    if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input'}`);
+    if (row && row.classList.contains('pill')) target = root.querySelector(`main .pill[data-key="${row.dataset.key}"]`);
+    else if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input'}`);
     else if (inner) target = root.querySelector(`main ${inner}`);
     if (target) target.focus();
   },

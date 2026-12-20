@@ -38,7 +38,7 @@ test('theatre waits for the player and skips when already active', () => {
   const { TF, window } = loadTF({ url: 'https://www.twitch.tv/somestreamer', stored: { autoTheatre: true } });
   assert.equal(TF.features.applyTheatre(), false, 'player not rendered yet');
   const doc = window.document;
-  doc.body.append(TF.el('button', { 'data-a-target': 'player-theatre-mode-button', 'aria-label': 'Exit Theatre Mode (alt+t)' }));
+  doc.body.append(TF.el('div', { class: 'persistent-player--theatre' }), TF.el('button', { 'aria-label': 'Sair do modo cinema (alt+t)' }));
   let clicks = 0;
   doc.querySelector('button').addEventListener('click', () => { clicks++; });
   assert.equal(TF.features.applyTheatre(), true);
@@ -107,19 +107,22 @@ test('linkKind maps Twitch links to shelf kinds', () => {
   assert.equal(TF.linkKind('/settings/profile'), '');
 });
 
-// Front page as it renders in pt-BR: titles are translated, so only links tell the rows apart.
+// Front page structure captured from live twitch.tv (Dec 2026), with pt-BR titles: rows are children of one list,
+// "Continue watching" uses <h3>, and category cards have <h2> titles of their own.
 const homeHtml = `<!doctype html><html><body><main class="twilight-main"><div class="root-scrollable__wrapper">
   <div class="front-page-carousel"><video></video></div>
-  <div id="s-live"><div><h2><a href="/directory/all">Canais ao vivo</a> que achamos que você vai gostar</h2></div>
-    <div><article><a href="/matty_ow"><img></a><a href="/matty_ow"><img class="avatar"></a><h3>stream</h3>
-      <a href="/directory/category/overwatch">Overwatch</a></article></div>
-    <button>Mostrar mais</button></div>
-  <div id="s-vods"><h2>Continuar assistindo</h2>
-    <article><a href="/videos/111"><img></a><a href="/rileycs_"><img></a><h3>67</h3></article></div>
-  <div id="s-cats"><h2><a href="/directory">Categorias</a> que achamos que vai gostar</h2>
-    <div><a href="/directory/category/deadlock"><img></a><a href="/directory/category/fortnite"><img></a></div></div>
-  <div id="s-clips"><h2>Clipes</h2><a href="/kaicenat/clip/Abc"><img></a><a href="/kaicenat"><img></a></div>
-  <div id="s-none"><h2>No cards yet</h2></div>
+  <section data-a-target="front-page-main-content"><div class="common-centered-column"><div><div><div class="list">
+    <div id="s-live"><div><div><div><h2><a href="/directory/all">Canais ao vivo</a> que achamos que você vai gostar</h2></div></div></div>
+      <article><a href="/matty_ow"><img></a><a href="/matty_ow"><img class="avatar"></a><h3>stream</h3>
+        <a href="/directory/category/overwatch">Overwatch</a></article><button>Mostrar mais</button></div>
+    <div id="s-vods"><header><div><h3 data-a-target="followed-videos-continue-watching-header">Continuar assistindo</h3></div></header>
+      <article><a href="/videos/111"><img></a><a href="/rileycs_"><img></a><h3>67</h3></article></div>
+    <div id="s-cats"><div><h2><a href="/directory">Categorias</a> que achamos que vai gostar</h2></div>
+      <div><div><a href="/directory/category/deadlock"><img></a><h2>Deadlock</h2></div>
+        <div><a href="/directory/category/fortnite"><img></a><h2>Fortnite</h2></div></div></div>
+    <div id="s-clips"><h2>Clipes</h2><a href="/kaicenat/clip/Abc"><img></a><a href="/kaicenat"><img></a></div>
+    <div id="s-none"></div>
+  </div></div></div></div></section>
 </div></main></body></html>`;
 
 test('findShelves tags each front-page row by its links, in any language', () => {
@@ -162,50 +165,24 @@ test('markTopNav tags the Turbo promo by its brand name and leaves other buttons
   assert.equal(window.getComputedStyle(doc.getElementById('promo')).display, 'none');
 });
 
-test('markSideNav hides the "For you" title by its position next to the collapse arrow, not its text or classes', () => {
-  const html = `<!doctype html><html><body><nav id="side-nav"><div class="Layout-sc-x">
-    <div class="row-x"><div class="title-x"><h2>Para você</h2></div><div><button aria-label="Recolher"><svg></svg></button></div></div>
-    <div class="section"><h3>Canais seguidos</h3><a href="/somestreamer"><img></a></div>
-  </div></nav></body></html>`;
-  const { TF, window } = loadTF({ html, stored: { hideSideNavHeader: true } });
-  TF.features.markSideNav();
+test('"For you" option hides only the sidebar title, never the followed list', () => {
+  const html = `<!doctype html><html><body><div class="side-nav"><div class="side-bar-contents"><nav>
+    <div class="side-nav__title"><h3>For You</h3></div>
+    <div class="side-nav-section" id="followed"><div class="followed-side-nav-header"></div><a href="/a"><img></a></div>
+    <div class="side-nav-section" id="recs"><div class="side-nav-header"><h3>Live Channels</h3></div></div>
+  </nav></div></div></body></html>`;
+  const { TF, window } = loadTF({ html, stored: { hideSideNavHeader: true, hideRecommendedChannels: false } });
   TF.applyLayout();
   const doc = window.document;
-  const shown = (el) => window.getComputedStyle(el).display !== 'none';
-  assert.equal(shown(doc.querySelector('.title-x')), false, 'title hidden');
-  assert.equal(shown(doc.querySelector('button')), true, 'arrow stays');
-  assert.equal(shown(doc.querySelector('.section')), true, 'channel list stays');
-  assert.equal(doc.querySelectorAll('[data-untwitch-foryou]').length, 1);
-});
-
-test('markSideNav leaves a sidebar without a title row alone', () => {
-  const html = `<!doctype html><html><body><nav id="side-nav"><div><button></button><a href="/x"><img></a><span>x</span></div></nav></body></html>`;
-  const { TF, window } = loadTF({ html });
-  TF.features.markSideNav();
-  assert.equal(window.document.querySelectorAll('[data-untwitch-foryou]').length, 0);
-});
-
-test('markSideNav never hides channel lists, even when the first button sits above them', () => {
-  // The first sidebar button is next to the followed list (no title row): tagging must bail out.
-  const html = `<!doctype html><html><body><nav id="side-nav"><div class="wrap">
-    <div><button><svg></svg></button></div>
-    <div class="list"><h3>Followed Channels</h3><div role="group">
-      <div><button>somestreamer</button><p>Just Chatting</p></div>
-      <div><button>other</button><p>Valorant</p></div></div></div>
-  </div></nav></body></html>`;
-  const { TF, window } = loadTF({ html, stored: { hideSideNavHeader: true } });
-  TF.features.markSideNav();
-  assert.equal(window.document.querySelectorAll('[data-untwitch-foryou]').length, 0);
-});
-
-test('markSideNav tags only the title text in an English sidebar', () => {
-  const html = `<!doctype html><html><body><div class="side-nav"><div class="side-nav-section">
-    <div class="hdr"><h2 class="t"><span>For You</span></h2><div><button data-a-target="side-nav-arrow"><svg></svg></button></div></div>
-    <div class="followed"><a href="/a"><img></a></div></div></div></body></html>`;
-  const { TF, window } = loadTF({ html });
-  TF.features.markSideNav();
-  const tagged = [...window.document.querySelectorAll('[data-untwitch-foryou]')];
-  assert.deepEqual(tagged.map((el) => el.className), ['t']);
+  const shown = (sel) => window.getComputedStyle(doc.querySelector(sel)).display !== 'none';
+  assert.equal(shown('.side-nav__title'), false);
+  assert.equal(shown('#followed'), true);
+  assert.equal(shown('.side-bar-contents'), true);
+  assert.equal(shown('#recs'), true);
+  TF.saveSettings({ hideRecommendedChannels: true });
+  TF.applyLayout();
+  assert.equal(shown('#recs'), false, 'recommended sections hidden by structure, not translated labels');
+  assert.equal(shown('#followed'), true);
 });
 
 test('directory sort is forced only on sortable pages without a sort already', () => {
