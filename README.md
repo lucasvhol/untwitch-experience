@@ -4,9 +4,9 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.3.2-9147ff?style=flat-square" alt="Version 0.3.2" />
+    <img src="https://img.shields.io/badge/version-0.4.0-9147ff?style=flat-square" alt="Version 0.4.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
-    <img src="https://img.shields.io/badge/39_options_%2B_3_presets-2ea44f?style=flat-square" alt="39 options and 3 presets" />
+    <img src="https://img.shields.io/badge/40_options_%2B_3_presets-2ea44f?style=flat-square" alt="40 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
   </p>
 
@@ -77,6 +77,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Continue watching** | Off | Past broadcast and highlight rows |
 | **Clip rows** | Off | Clip shelves on the front page |
 | **Opening twitch.tv goes to** `JS` | Front page | Redirects the bare front page to **Following** or **Browse** |
+| **Sort categories by** `JS` | Twitch | Opens categories and Browse › Live channels sorted by **For you**, **Most viewers**, **Fewest viewers** or **Newest** (like FrankerFaceZ's Force Default Sorting). Picking another order in Twitch's menu still works |
 | **Stop front-page autoplay** `JS` | **On** | Pauses and mutes the featured stream (the mini player you kept is untouched) |
 | **Hide the Browse tab** | Off | Removes Browse from the top bar |
 | **Hide viewer counts** | Off | Sidebar, stream cards and channel pages |

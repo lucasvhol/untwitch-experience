@@ -40,6 +40,8 @@ TF.SETTINGS_SCHEMA = [
   { key: 'hidePinnedHypeChat', label: 'Pinned Hype Chats and recent events' },
   { section: 'Behavior', icon: 'player' },
   { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']], quick: true },
+  { key: 'directorySort', label: 'Sort categories by', desc: 'Default order of live channels in a category; Twitch\u2019s menu still changes it',
+    type: 'select', options: [['off', 'Twitch'], ['RELEVANCE', 'For you'], ['VIEWER_COUNT', 'Most viewers'], ['VIEWER_COUNT_ASC', 'Fewest'], ['RECENT', 'Newest']] },
   { key: 'stopHomeAutoplay', label: 'Stop front-page autoplay', desc: 'Pauses the featured stream carousel', quick: true },
   { key: 'autoTheatre', label: 'Theatre mode by default', desc: 'Once per channel visit; leaving it sticks', quick: true },
   { key: 'skipMatureGate', label: 'Skip the mature content warning', desc: 'Clicks "Start Watching" for you' },
@@ -381,6 +383,7 @@ TF.panel = {
       if (g.heading) out.push(TF.el('h2', { text: g.heading }));
       out.push(TF.el('div', { class: 'list' }, g.fields.map((f) => this.renderField(f))));
     }
+    if (name === 'Menu' && TF.VERSION) out.push(TF.el('p', { class: 'desc', 'data-version': '', text: `${TF.NAME} v${TF.VERSION} (${TF.PLATFORM})` }));
     out.push(TF.el('footer', {}, [TF.el('button', {
       class: 'btn', text: `Reset ${s.section.toLowerCase()}`, 'data-action': 'reset-section',
       onclick: () => TF.saveSettings(Object.fromEntries(s.fields.map((f) => [f.key, TF.DEFAULTS[f.key]]))),

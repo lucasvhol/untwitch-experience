@@ -39,7 +39,7 @@ def icon_data_uri() -> str:
 def bundle(platform: str) -> str:
     """Concatenate modules into one IIFE. TF.PLATFORM selects the storage backend at runtime."""
     body = "\n".join((SRC / name).read_text(encoding="utf-8") for name in MODULES)
-    prelude = json.dumps({"ICON_URL": icon_data_uri(), "PLATFORM": platform})
+    prelude = json.dumps({"ICON_URL": icon_data_uri(), "PLATFORM": platform, "VERSION": package()["version"]})
     return f"(function () {{\n'use strict';\nconst TF = {prelude};\n\n{body}\n}})();\n"
 
 

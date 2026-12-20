@@ -1,7 +1,7 @@
 /* presets.js: one-click declutter levels. */
 
 /** Settings a preset never touches: behaviors, chat sizing, look and menu preferences are personal choices. */
-TF.PRESET_KEEP = Object.freeze(['homeRedirect', 'stopHomeAutoplay', 'autoTheatre', 'skipMatureGate', 'autoClaimBonus',
+TF.PRESET_KEEP = Object.freeze(['homeRedirect', 'directorySort', 'stopHomeAutoplay', 'autoTheatre', 'skipMatureGate', 'autoClaimBonus',
   'hideSideNav', 'hideChatMessages', 'chatWidth', 'chatFontSize', 'siteFont', 'squareAvatars', 'reduceAnimations',
   'panelTheme', 'navButton']);
 

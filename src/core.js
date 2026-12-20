@@ -9,6 +9,7 @@ TF.DEFAULTS = Object.freeze({
   hideHomeContinueWatching: false,
   hideHomeClips: false,
   homeRedirect: 'off', // TF.ENUMS.homeRedirect
+  directorySort: 'off', // TF.ENUMS.directorySort; Twitch's own ?sort= values
   stopHomeAutoplay: true,
   hideBrowseLink: false,
   hideViewerCounts: false,
@@ -52,6 +53,7 @@ TF.DEFAULTS = Object.freeze({
 /** Allowed values for string settings. */
 TF.ENUMS = Object.freeze({
   homeRedirect: ['off', 'following', 'browse'],
+  directorySort: ['off', 'RELEVANCE', 'VIEWER_COUNT', 'VIEWER_COUNT_ASC', 'RECENT'],
   chatWidth: ['default', 'narrow', 'wide', 'wider'],
   chatFontSize: ['default', 'small', 'large', 'huge'],
   siteFont: ['default', 'system', 'arial'],
