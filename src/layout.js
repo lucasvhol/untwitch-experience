@@ -53,7 +53,9 @@ TF.LAYOUT_RULES = {
     '.side-nav-section .tw-transition:has(.side-nav-card__avatar--offline)',
     '.side-nav-section [role="group"] > div:has(.side-nav-card__avatar--offline)',
   ),
+  // TF.features.markSideNav tags the title next to the collapse arrow, whatever its markup or language.
   hideSideNavHeader: TF.hide(
+    '[data-untwitch-foryou]',
     '.side-nav [data-a-target="side-nav-header-expanded"] h2',
     '.side-nav [data-a-target="side-nav-header-expanded"] .side-nav-header-text',
     '.side-nav .side-nav-header-text',

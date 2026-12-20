@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "UnTwitch Experience",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A calmer, customizable Twitch: Firefox add-on and userscript",
   "homepage_url": "https://github.com/lucasvhol/untwitch-experience",
   "icons": {

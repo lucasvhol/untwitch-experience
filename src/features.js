@@ -147,6 +147,26 @@ TF.features = {
     return true;
   },
 
+  /**
+   * Tag the sidebar title ("For you" / "Para você") for hideSideNavHeader. The title shares a row with the collapse
+   * arrow, the first button in the sidebar; climb from the arrow to the first ancestor holding other text, then tag
+   * that row's children that don't contain the arrow. No class names or translated text involved.
+   */
+  markSideNav() {
+    const side = document.querySelector('#side-nav, .side-nav, #sideNav');
+    if (!side || side.querySelector('[data-untwitch-foryou]')) return;
+    const arrow = side.querySelector('[data-a-target="side-nav-arrow"], button');
+    if (!arrow) return;
+    let row = arrow;
+    while (row.parentElement && row.parentElement !== side && row.textContent.trim() === arrow.textContent.trim()) {
+      row = row.parentElement;
+    }
+    if (row === arrow || row.querySelector('a[href]')) return; // reached the channel list: no title row here
+    for (const child of row.children) {
+      if (!child.contains(arrow) && child.textContent.trim()) child.setAttribute('data-untwitch-foryou', '');
+    }
+  },
+
   /** Tag the Turbo upsell in the top bar (a button or link whose text says "Turbo") for the hideTurboPromo rule. */
   markTopNav() {
     const menu = document.querySelector('.top-nav__menu');
@@ -189,6 +209,7 @@ TF.features = {
     for (const stop of this.stopTimers) stop();
     this.watchShelves();
     this.markTopNav();
+    this.markSideNav();
     this.stopTimers = [
       this.until(() => this.applyTheatre()),
       this.until(() => this.syncHomeNote()),
@@ -207,6 +228,6 @@ TF.features = {
     });
     setInterval(() => this.skipMatureGate(), 1000);
     setInterval(() => this.claimBonus(), 5000);
-    setInterval(() => this.markTopNav(), 2000); // the top bar re-renders (login, theme, promos) without navigation
+    setInterval(() => { this.markTopNav(); this.markSideNav(); }, 2000); // the top bar re-renders (login, theme, promos) without navigation
   },
 };

@@ -1,6 +1,6 @@
 {
   "name": "untwitch-experience",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "A calmer, customizable Twitch: Firefox add-on and userscript",
   "license": "MIT",
