@@ -4,9 +4,9 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.2.0-9147ff?style=flat-square" alt="Version 0.2.0" />
+    <img src="https://img.shields.io/badge/version-0.3.0-9147ff?style=flat-square" alt="Version 0.3.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
-    <img src="https://img.shields.io/badge/31_options_%2B_3_presets-2ea44f?style=flat-square" alt="31 options and 3 presets" />
+    <img src="https://img.shields.io/badge/39_options_%2B_3_presets-2ea44f?style=flat-square" alt="39 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
   </p>
 
@@ -70,7 +70,12 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 ### Home & browse
 | Option | Default | What it does |
 | :--- | :---: | :--- |
-| **Hide the front page** | Off | Hides the carousel and recommendation rows on `twitch.tv/`, leaving links to Following, Browse and Search |
+| **Hide the whole front page** | Off | Hides everything on `twitch.tv/`, leaving links to Following, Browse and Search |
+| **Featured stream carousel** | Off | The autoplaying carousel at the top of the front page |
+| **Recommended live channels** | Off | "Live channels we think you'll like" and similar rows |
+| **Recommended categories** | Off | "Categories we think you'll like" |
+| **Continue watching** | Off | Past broadcast and highlight rows |
+| **Clip rows** | Off | Clip shelves on the front page |
 | **Opening twitch.tv goes to** `JS` | Front page | Redirects the bare front page to **Following** or **Browse** |
 | **Stop front-page autoplay** `JS` | **On** | Pauses and mutes the featured stream (the mini player you kept is untouched) |
 | **Hide the Browse tab** | Off | Removes Browse from the top bar |
@@ -83,6 +88,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide recommended channels** | **On** | Recommended / live channel lists; your followed channels stay |
 | **Hide Stories** | **On** | The Stories row in the sidebar |
 | **Hide offline followed channels** | Off | Only live follows are listed |
+| **Hide the "For you" title** | Off | The sidebar heading; the collapse arrow stays |
 
 ### Top bar
 | Option | Default | What it does |
@@ -91,6 +97,8 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide Prime Gaming loot** | **On** | The crown / loot button (and the Luna link) |
 | **Hide Get Bits buttons** | Off | Top bar and the bits button in the chat box |
 | **Hide whispers** | Off | Whisper threads and the whisper button |
+| **Hide notifications inbox** | Off | The inbox / notifications button |
+| **Hide Turbo offers** | Off | Turbo discount banners and the Turbo button |
 
 ### Channel & player
 | Option | Default | What it does |
@@ -123,6 +131,13 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Gear button in the top bar** | **On** | <kbd>Alt</kbd>+<kbd>U</kbd> and the toolbar button always work |
 
 ## FAQ
+
+<details>
+<summary><strong>How are front-page rows hidden in every language?</strong></summary>
+
+Row titles are translated ("Canais ao vivo que achamos que você vai gostar"), so UnTwitch never reads them. Each row is
+classified by what its thumbnails link to: channels (recommended live), `/videos/` (continue watching), categories, or clips.
+</details>
 
 <details>
 <summary><strong>An option stopped working after a Twitch update.</strong></summary>
