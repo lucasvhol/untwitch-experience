@@ -1,0 +1,17 @@
+{
+  "name": "untwitch-experience",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A calmer, customizable Twitch: Firefox add-on and userscript",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test tests/*.test.js",
+    "lint:ext": "web-ext lint --source-dir extension",
+    "package:ext": "web-ext build --source-dir extension --overwrite-dest"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "web-ext": "^10.0.0"
+  }
+}
