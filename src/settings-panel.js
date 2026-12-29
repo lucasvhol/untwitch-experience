@@ -1,4 +1,4 @@
-/* settings-panel.js: the settings popover (gear in Twitch's top bar, the keyboard shortcut, the toolbar button, or the userscript menu).
+/* settings-panel.js: the settings popover (UnTwitch icon in the top bar or the page's corner, the keyboard shortcut, the toolbar button, or the userscript menu).
  *
  * One compact popover with three levels: quick toggles (Hide options + `quick: true` fields) -> "All settings"
  * category list -> one category's options, with a back button. Search covers every setting from any level.
@@ -71,7 +71,8 @@ TF.SETTINGS_SCHEMA = [
   { key: 'channelOverrides', label: 'Settings for one channel', desc: 'Override the general settings where you want something different', type: 'channels' },
   { section: 'Menu', icon: 'menu' },
   { key: 'panelTheme', label: 'Menu theme', type: 'select', options: [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']] },
-  { key: 'navButton', label: 'Gear button in the top bar', desc: 'The keyboard shortcut and toolbar button always open this menu' },
+  { key: 'navButton', label: 'Menu button in the top bar', desc: 'The keyboard shortcut and toolbar button always open this menu' },
+  { key: 'floatingButton', label: 'Floating menu button', desc: 'In the bottom left corner of every page, also in theatre mode' },
   { key: 'hotkey', label: 'Keyboard shortcut', desc: 'Click, then press Ctrl, Alt or Meta with a letter or number, or a function key', type: 'hotkey' },
   { key: 'language', label: 'Menu language', type: 'select', options: [['auto', 'Auto'], ['en', 'English'], ['pt', 'Portugu\u00EAs']] },
 ];
@@ -183,6 +184,7 @@ TF.PANEL_CSS = `
     background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
     font: 13px/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; animation: pop .1s ease-out;
   }
+  .panel.corner { top: auto; right: auto; bottom: 124px; left: 16px; max-height: calc(100vh - 140px); }
   @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
   header { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--line); }
   .logo { width: 22px; height: 22px; flex: none; margin-left: 6px; user-select: none; }
@@ -265,7 +267,7 @@ TF.panel = {
   /** Shadow root of the open panel (tests use this too). */
   get root() { return this.host ? this.host.shadowRoot : null; },
 
-  /** anchor: the element that opened the panel (gear); clicks on it toggle instead of counting as "outside". */
+  /** anchor: the element that opened the panel (a menu button); clicks on it toggle instead of counting as "outside". */
   open(anchor = null) {
     if (this.isOpen()) return;
     this.anchor = anchor;
@@ -276,7 +278,7 @@ TF.panel = {
     const root = this.host.attachShadow({ mode: 'open' });
     root.append(TF.el('style', { text: TF.PANEL_CSS }));
     const panel = TF.el('div', {
-      class: 'panel', role: 'dialog', 'aria-labelledby': 'untw-title', 'data-theme': TF.panelThemeFor(TF.settings.panelTheme),
+      class: `panel${anchor && anchor.id === 'untw-float' ? ' corner' : ''}`, role: 'dialog', 'aria-labelledby': 'untw-title', 'data-theme': TF.panelThemeFor(TF.settings.panelTheme),
     }, [TF.el('header'), TF.el('main'), TF.el('div', { class: 'notice', role: 'status' })]);
     // Keep Twitch's global hotkeys (alt+t, alt+x, space...) from firing while the panel has focus.
     for (const type of ['keydown', 'keypress', 'keyup']) {
@@ -308,8 +310,8 @@ TF.panel = {
   onOutside: (e) => {
     const p = TF.panel;
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
-    // The gear toggles the menu by itself, also when the shortcut opened it.
-    if (path.includes(p.host) || path.some((n) => n === p.anchor || n.id === 'untw-gear')) return;
+    // The menu buttons toggle it by themselves, also when the shortcut opened it.
+    if (path.includes(p.host) || path.some((n) => n === p.anchor || n.id === 'untw-gear' || n.id === 'untw-float')) return;
     p.close();
   },
 
@@ -648,31 +650,51 @@ TF.panel = {
     if (target) target.focus();
   },
 
-  /** Gear button in Twitch's top bar, left of the notifications / user menu. */
+  syncButtons() {
+    this.syncNavButton();
+    this.syncFloatingButton();
+  },
+
+  /** A button that toggles the menu, with the UnTwitch icon (a drawn one when the build has no icon). */
+  menuButton(id, size, style, restBackground) {
+    let icon = TF.ICON_URL && TF.el('img', { src: TF.ICON_URL, alt: '', width: String(size), height: String(size), draggable: 'false', style: 'display:block' });
+    if (!icon) icon = TF.icon('menu', size);
+    return TF.el('button', {
+      id, type: 'button', title: this.buttonTitle(), 'aria-label': `${TF.NAME} settings`, 'aria-haspopup': 'dialog',
+      style: `border:0;flex:none;cursor:pointer;display:inline-grid;place-items:center;background:${restBackground};${style}`,
+      onclick: (e) => this.toggle(e.currentTarget),
+      onmouseenter: (e) => { e.currentTarget.style.background = 'var(--color-background-button-text-hover,rgba(83,83,95,.48))'; e.currentTarget.style.opacity = '1'; },
+      onmouseleave: (e) => { e.currentTarget.style.background = restBackground; e.currentTarget.style.opacity = id === 'untw-float' ? '.65' : '1'; },
+    }, [icon]);
+  },
+
+  buttonTitle: () => `${TF.NAME} (${TF.settings.hotkey})`,
+
+  /** Remove a button that is switched off, or refresh the one there. Returns true when a new one is needed. */
+  needsButton(id, wanted) {
+    const existing = document.getElementById(id);
+    if (!wanted) { if (existing) existing.remove(); return false; }
+    if (existing && existing.title !== this.buttonTitle()) existing.title = this.buttonTitle();
+    return !existing;
+  },
+
+  /** Menu button in Twitch's top bar, left of the notifications / user menu. */
   syncNavButton() {
-    const existing = document.getElementById('untw-gear');
-    if (!TF.settings.navButton) { if (existing) existing.remove(); return; }
-    const title = `${TF.NAME} (${TF.settings.hotkey})`;
-    if (existing && existing.isConnected) { if (existing.title !== title) existing.title = title; return; }
+    if (!this.needsButton('untw-gear', TF.settings.navButton)) return;
     const right = document.querySelector('.top-nav__menu > div:last-child');
     if (!right) return;
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    for (const [k, v] of [['viewBox', '0 0 24 24'], ['width', '20'], ['height', '20'], ['aria-hidden', 'true']]) svg.setAttribute(k, v);
-    const path = document.createElementNS(svgNS, 'path');
-    path.setAttribute('fill', 'currentColor');
-    path.setAttribute('d', 'M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z');
-    svg.append(path);
-    const btn = TF.el('button', {
-      id: 'untw-gear', type: 'button', title, 'aria-label': `${TF.NAME} settings`,
-      style: 'width:30px;height:30px;margin:0 4px;border:0;border-radius:4px;background:transparent;flex:none;'
-        + 'color:var(--color-fill-button-icon,currentColor);cursor:pointer;display:inline-grid;place-items:center;',
-      'aria-haspopup': 'dialog',
-      onclick: (e) => this.toggle(e.currentTarget),
-      onmouseenter: (e) => { e.currentTarget.style.background = 'var(--color-background-button-text-hover,rgba(83,83,95,.48))'; },
-      onmouseleave: (e) => { e.currentTarget.style.background = 'transparent'; },
-    }, [svg]);
-    right.prepend(btn);
+    right.prepend(this.menuButton('untw-gear', 22, 'width:30px;height:30px;margin:0 4px;border-radius:4px;color:var(--color-fill-button-icon,currentColor);', 'transparent'));
+  },
+
+  /**
+   * Menu button in the bottom left corner: above the player's controls and clear of the chat box. Over the theatre-mode
+   * player (z-index 3000), where the top bar is covered. Not in popped-out chats, which have no room for it.
+   */
+  syncFloatingButton() {
+    const wanted = TF.settings.floatingButton && !/^\/(popout|embed)\//.test(location.pathname);
+    if (!this.needsButton('untw-float', wanted) || !document.body) return;
+    document.body.append(this.menuButton('untw-float', 24, 'position:fixed;left:12px;bottom:76px;z-index:4000;width:40px;height:40px;'
+      + 'border-radius:50%;color:#fff;opacity:.65;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:opacity .15s;', 'rgba(24,24,27,.85)'));
   },
 
   init() {
@@ -692,12 +714,12 @@ TF.panel = {
       if (!e.repeat) TF.panel.toggle(); // holding the keys must not flicker the menu
     }, true);
     TF.onSettings(() => {
-      this.syncNavButton();
+      this.syncButtons();
       if (!this.bulkSave) this.notice = null; // undoing now would also drop this newer change
       if (this.isOpen()) this.refreshValues();
     });
-    TF.onNavigate(() => { this.syncNavButton(); if (this.isOpen() && this.view === 'Channels') this.refreshValues(); });
+    TF.onNavigate(() => { this.syncButtons(); if (this.isOpen() && this.view === 'Channels') this.refreshValues(); });
     // Twitch re-renders the top bar (login state, theme switch); re-check cheaply instead of observing the whole tree.
-    setInterval(() => this.syncNavButton(), 2000);
+    setInterval(() => this.syncButtons(), 2000);
   },
 };
