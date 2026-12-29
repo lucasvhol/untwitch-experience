@@ -1,59 +1,60 @@
 /* settings-panel.js: the settings popover (UnTwitch icon in the top bar or the page's corner, the keyboard shortcut, the toolbar button, or the userscript menu).
  *
- * One compact popover with three levels: quick toggles (Hide options + `quick: true` fields) -> "All settings"
+ * One compact popover with three levels: quick switches (TF.QUICK_GROUPS) -> "All settings"
  * category list -> one category's options, with a back button. Search covers every setting from any level.
  * Rendered inside a shadow root so Twitch's CSS can't restyle it and ours can't leak out.
  * Changes apply instantly; there is no Save button.
  */
 
+/** `alias`: earlier or related names, for search only. */
 TF.SETTINGS_SCHEMA = [
   { section: 'Hide', icon: 'hide' },
   { heading: 'Home and browse' },
-  { key: 'hideHomeFeed', short: 'Whole front page', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
-  { key: 'hideHomeCarousel', short: 'Carousel', label: 'Featured stream carousel' },
-  { key: 'hideHomeLiveRecs', short: 'Live recs', label: 'Recommended live channels', desc: '"Live channels we think you\u2019ll like" and similar rows' },
-  { key: 'hideHomeCategoryRecs', short: 'Category recs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"' },
-  { key: 'hideHomeContinueWatching', short: 'Continue watching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
-  { key: 'hideHomeClips', short: 'Clips', label: 'Clip rows' },
-  { key: 'hideBrowseLink', short: 'Browse tab', label: 'Browse tab' },
-  { key: 'hideViewerCounts', short: 'Viewer counts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
+  { key: 'hideHomeFeed', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
+  { key: 'hideHomeCarousel', label: 'Featured stream carousel' },
+  { key: 'hideHomeLiveRecs', label: 'Recommended streams', desc: '"Live channels we think you\u2019ll like" and similar rows', alias: ['Live recs', 'Recommended live channels'] },
+  { key: 'hideHomeCategoryRecs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"', alias: ['Category recs'] },
+  { key: 'hideHomeContinueWatching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
+  { key: 'hideHomeClips', label: 'Clips', alias: ['Clip rows'] },
+  { key: 'hideBrowseLink', label: 'Browse tab' },
+  { key: 'hideViewerCounts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
   { heading: 'Following page' },
-  { key: 'hideFollowingStories', short: 'Following stories', label: 'Stories on the Following page' },
-  { key: 'hideFollowingRecs', short: 'Following recs', label: 'Recommended channels on the Following page' },
-  { key: 'hideFollowingContinue', short: 'Following videos', label: 'Continue watching on the Following page' },
+  { key: 'hideFollowingStories', label: 'Stories on the Following page', alias: ['Following stories'] },
+  { key: 'hideFollowingRecs', label: 'Following page recommendations', alias: ['Following recs', 'Recommended channels on the Following page'] },
+  { key: 'hideFollowingContinue', label: 'Continue watching on the Following page', alias: ['Following videos'] },
   { heading: 'Sidebar and top bar' },
-  { key: 'hideSideNav', short: 'Whole sidebar', label: 'Whole sidebar' },
-  { key: 'hideRecommendedChannels', short: 'Recommended', label: 'Recommended channels', desc: 'Your followed channels stay' },
-  { key: 'hideStories', short: 'Stories', label: 'Stories' },
-  { key: 'hideOfflineFollows', short: 'Offline follows', label: 'Offline followed channels' },
-  { key: 'hideSideNavHeader', short: '"For you" title', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
-  { key: 'hidePrimeLoot', short: 'Prime', label: 'Prime Gaming loot' },
-  { key: 'hideBits', short: 'Bits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat' },
-  { key: 'hideWhispers', short: 'Whispers', label: 'Whispers' },
-  { key: 'hideNotifications', short: 'Inbox', label: 'Notifications inbox' },
-  { key: 'hideTurboPromo', short: 'Turbo', label: 'Turbo offers', desc: 'Discounts and the Turbo or "Get Ad-Free" button in the top bar' },
+  { key: 'hideSideNav', label: 'Whole sidebar' },
+  { key: 'hideRecommendedChannels', label: 'Recommended channels', desc: 'Your followed channels stay' },
+  { key: 'hideStories', label: 'Stories' },
+  { key: 'hideOfflineFollows', label: 'Offline followed channels', alias: ['Offline follows'] },
+  { key: 'hideSideNavHeader', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
+  { key: 'hidePrimeLoot', label: 'Prime Gaming loot', alias: ['Promotions'] },
+  { key: 'hideBits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat', alias: ['Promotions'] },
+  { key: 'hideWhispers', label: 'Whispers (private messages)' },
+  { key: 'hideNotifications', label: 'Notifications inbox' },
+  { key: 'hideTurboPromo', label: 'Turbo offers', desc: 'Discounts and the Turbo or "Get Ad-Free" button in the top bar', alias: ['Promotions'] },
   { heading: 'Channel and player' },
-  { key: 'hideExtensions', short: 'Extensions', label: 'Extension overlays', desc: 'Panels and overlays drawn over the player' },
-  { key: 'hidePanels', short: 'About panels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
-  { key: 'hideLeaderboard', short: 'Leaderboards', label: 'Gift and cheer leaderboards' },
-  { key: 'hideGiftButtons', short: 'Gift subs', label: 'Gift sub buttons' },
-  { key: 'hideCelebrations', short: 'Celebrations', label: 'Celebration effects' },
-  { key: 'hideSaleBanners', short: 'Sale banners', label: 'Sale banners', desc: 'Gift sub sales and leaderboards above chat and on channel pages' },
+  { key: 'hideExtensions', label: 'Extensions over the player', desc: 'Panels and overlays drawn over the player', alias: ['Extension overlays'] },
+  { key: 'hidePanels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
+  { key: 'hideLeaderboard', label: 'Gift and cheer leaderboards' },
+  { key: 'hideGiftButtons', label: 'Gift sub buttons' },
+  { key: 'hideCelebrations', label: 'Celebration effects', desc: 'Full-screen animations and seasonal banners' },
+  { key: 'hideSaleBanners', label: 'Sale banners', desc: 'Gift sub sales and leaderboards above chat and on channel pages' },
   { heading: 'Chat' },
-  { key: 'hideChatMessages', short: 'Messages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
-  { key: 'hideCommunityHighlights', short: 'Highlights', label: 'Highlight banners', desc: 'Hype trains, polls, predictions and drops above chat' },
-  { key: 'hidePinnedHypeChat', short: 'Hype Chat', label: 'Pinned Hype Chats and recent events' },
+  { key: 'hideChatMessages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
+  { key: 'hideCommunityHighlights', label: 'Hype train, poll and drop banners', desc: 'Highlights stacked above chat, predictions included', alias: ['Highlight banners'] },
+  { key: 'hidePinnedHypeChat', label: 'Pinned Hype Chats and recent events' },
   { section: 'Behavior', icon: 'player' },
   { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']] },
   { key: 'directorySort', label: 'Sort categories by', desc: 'Default order of live channels in a category; Twitch\u2019s menu still changes it',
     type: 'select', options: [['off', 'Twitch'], ['RELEVANCE', 'For you'], ['VIEWER_COUNT', 'Most viewers'], ['VIEWER_COUNT_ASC', 'Fewest'], ['RECENT', 'Newest']] },
-  { key: 'stopHomeAutoplay', short: 'Stop autoplay', label: 'Stop front-page autoplay', desc: 'Featured streams play only when you press play', quick: true },
-  { key: 'autoTheatre', short: 'Theatre mode', label: 'Theatre mode by default', desc: 'Channels and past broadcasts, once per visit; leaving it sticks', quick: true },
+  { key: 'stopHomeAutoplay', label: 'Stop front-page autoplay', desc: 'Featured streams play only when you press play', alias: ['Stop autoplay'] },
+  { key: 'autoTheatre', label: 'Theatre mode by default', desc: 'Channels and past broadcasts, once per visit; leaving it sticks' },
   { key: 'wheelVolume', label: 'Volume with the mouse wheel', desc: 'Scroll over the player', type: 'select', options: [['off', 'Off'], ['wheel', 'Wheel'], ['shift', 'Shift + wheel']] },
-  { key: 'expandFollows', short: 'Expand follows', label: 'Expand followed channels', desc: 'Opens "Show More" until every live channel is listed', quick: true },
-  { key: 'blockRaids', short: 'Block raids', label: 'Don\u2019t follow raids', desc: 'Returns to the channel you were watching when it raids another one', quick: true },
+  { key: 'expandFollows', label: 'Auto-expand followed channels', desc: 'Opens "Show More" until every live channel is listed', alias: ['Expand follows', 'Expand followed channels'] },
+  { key: 'blockRaids', label: 'Don\u2019t follow raids', desc: 'Returns to the channel you were watching when it raids another one', alias: ['Block raids'] },
   { key: 'skipMatureGate', label: 'Skip the mature content warning', desc: 'Clicks "Start Watching" for you' },
-  { key: 'autoClaimBonus', short: 'Claim bonus', label: 'Auto-claim channel points bonus', quick: true },
+  { key: 'autoClaimBonus', label: 'Auto-claim channel points bonus', alias: ['Claim bonus'] },
   { section: 'Chat', icon: 'chat' },
   { key: 'chatWidth', label: 'Chat width', type: 'range', step: 10 },
   { key: 'chatFontSize', label: 'Chat text size', type: 'select', options: [['default', 'Default'], ['small', 'Small'], ['large', 'Large'], ['huge', 'Huge']] },
@@ -156,6 +157,8 @@ TF.CONTROLS_CSS = `
     background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .15s; }
   .switch:checked { background: var(--fill); border-color: var(--fill); }
   .switch:checked::after { transform: translateX(18px); }
+  .switch:indeterminate { background: color-mix(in srgb, var(--fill) 50%, var(--bg3)); border-color: var(--fill); }
+  .switch:indeterminate::after { top: 8px; left: 12px; width: 14px; height: 4px; border-radius: 2px; }
   .seg { display: inline-flex; flex: none; background: var(--bg3); border-radius: 10px; padding: 3px; gap: 2px; }
   .seg button { border: 0; background: transparent; color: var(--fg2); font: inherit; font-size: 13px; padding: 5px 11px;
     border-radius: 8px; cursor: pointer; white-space: nowrap; }
@@ -163,15 +166,39 @@ TF.CONTROLS_CSS = `
 `;
 
 
-/** Quick view groups: [{ heading, fields }]: the Hide tab, then fields marked `quick: true`. Pure (unit-tested). */
+/** One quick switch for several settings. Each keeps its own switch in All settings. */
+TF.QUICK_COMBINED = Object.freeze({
+  promotions: { label: 'Promotions', hint: 'Prime, Bits, Turbo', keys: ['hidePrimeLoot', 'hideBits', 'hideTurboPromo'] },
+});
+
+/**
+ * The quick view: everyday options only, by setting key or TF.QUICK_COMBINED name. In `hides` groups a switch that is
+ * on means "hidden", and the title counts them.
+ */
+TF.QUICK_GROUPS = Object.freeze([
+  { heading: 'Hide in home and browse', hides: true, items: ['hideHomeFeed', 'hideHomeLiveRecs', 'hideHomeCategoryRecs',
+    'hideHomeContinueWatching', 'hideHomeClips', 'hideFollowingRecs', 'hideViewerCounts'] },
+  { heading: 'Hide in sidebar and top bar', hides: true, items: ['hideRecommendedChannels', 'hideStories', 'hideOfflineFollows',
+    'hideWhispers', 'promotions'] },
+  { heading: 'Hide in channel, player and chat', hides: true, items: ['hideExtensions', 'hideLeaderboard', 'hideGiftButtons',
+    'hideCelebrations', 'hideChatMessages'] },
+  { heading: 'Behavior', hides: false, items: ['stopHomeAutoplay', 'autoTheatre', 'expandFollows'] },
+]);
+
+/** TF.QUICK_GROUPS with each item resolved to { key, label, desc, hint, keys }. Pure (unit-tested). */
 TF.quickGroups = function quickGroups() {
-  const groups = [];
-  for (const s of TF.schemaSections()) {
-    if (s.section === 'Hide') groups.push(...s.groups.map((g) => ({ heading: g.heading || 'Hide', fields: g.fields })));
-  }
-  const extra = TF.SETTINGS_SCHEMA.filter((f) => f.quick && f.type !== 'select');
-  if (extra.length) groups.push({ heading: 'Behavior', fields: extra });
-  return groups;
+  const resolve = (key) => {
+    if (TF.QUICK_COMBINED[key]) return { key, ...TF.QUICK_COMBINED[key] };
+    const { label, desc } = TF.SETTINGS_SCHEMA.find((f) => f.key === key);
+    return { key, label, desc, keys: [key] };
+  };
+  return TF.QUICK_GROUPS.map((g) => ({ ...g, items: g.items.map(resolve) }));
+};
+
+/** State of a quick switch: 'on', 'off', or 'mixed' when its settings differ. Pure (unit-tested). */
+TF.quickState = function quickState(item, s) {
+  const on = item.keys.filter((k) => s[k]).length;
+  return on === 0 ? 'off' : on === item.keys.length ? 'on' : 'mixed';
 };
 
 TF.PANEL_CSS = `
@@ -179,7 +206,7 @@ TF.PANEL_CSS = `
   * { box-sizing: border-box; }
   ${TF.themeCss('.panel')}
   .panel {
-    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(520px, calc(100vw - 32px));
+    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(600px, calc(100vw - 32px));
     max-height: calc(100vh - 72px); display: flex; flex-direction: column; overflow: hidden;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
     font: 13px/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; animation: pop .1s ease-out;
@@ -201,14 +228,13 @@ TF.PANEL_CSS = `
   svg { display: block; }
   main { overflow-y: auto; padding: 2px 14px 12px; }
   h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 12px 0 2px; }
-  .hint { color: var(--fg2); font-size: 12px; margin: 8px 0 0; }
-  .group { margin-top: 10px; }
-  .group h2 { margin: 0 0 6px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { border: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: inherit; font-size: 12.5px;
-    padding: 4px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .1s, border-color .1s; }
-  .pill:hover { border-color: var(--fg2); }
-  .pill[aria-checked="true"] { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .group { margin-top: 14px; }
+  .group h2 { margin: 0 0 4px; }
+  .count { margin-left: 4px; color: var(--accent); text-transform: none; letter-spacing: 0; }
+  .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); column-gap: 28px; }
+  .toggle { display: flex; align-items: center; gap: 12px; min-height: 30px; }
+  .toggle label { flex: 1; min-width: 0; padding: 4px 0; font-weight: 500; cursor: pointer; }
+  .toggle .hint { margin-left: 6px; color: var(--fg2); font-size: 12px; font-weight: 400; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .list .row:last-child { border-bottom: 0; }
   .label { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
@@ -373,7 +399,7 @@ TF.panel = {
 
   /** Search covers the section, group, labels, description and choices, in English and the menu language. */
   matches(f, section = '', heading = '') {
-    const texts = [section, heading, f.label, f.short, f.desc, ...(f.options || []).map(([, text]) => text)].filter(Boolean);
+    const texts = [section, heading, f.label, f.desc, ...(f.alias || []), ...(f.options || []).map(([, text]) => text)].filter(Boolean);
     return !this.query || texts.some((text) => `${text}\n${TF.t(text)}`.toLowerCase().includes(this.query));
   },
 
@@ -418,23 +444,28 @@ TF.panel = {
     else main.append(...this.renderSection(this.view));
   },
 
-  /**
-   * Quick view: each group is a wrap of pill toggles with short labels (full label and description in the tooltip),
-   * so ~30 options fit in a glance. A highlighted pill means "on" (hidden, for Hide options).
-   */
+  /** Quick view: groups of labeled switches in two aligned columns, or one when the menu is narrow. */
   renderQuick() {
-    const pill = (f) => TF.el('button', {
-      class: 'pill', type: 'button', role: 'switch', 'aria-checked': String(!!TF.settings[f.key]), 'data-key': f.key,
-      title: f.desc ? `${TF.t(f.label)}: ${TF.t(f.desc)}` : TF.t(f.label), text: TF.t(f.short || f.label),
-      onclick: () => TF.saveSettings({ [f.key]: !TF.settings[f.key] }),
+    return TF.quickGroups().map((g, i) => {
+      const id = `untw-quick-${i}`;
+      const hidden = g.hides ? g.items.filter((item) => TF.quickState(item, TF.settings) !== 'off').length : 0;
+      const title = TF.el('h2', { id }, [TF.t(g.heading), hidden ? ' ' : null,
+        hidden ? TF.el('span', { class: 'count', text: this.countText(hidden) }) : null]);
+      return TF.el('div', { class: 'group', role: 'group', 'aria-labelledby': id }, [
+        title, TF.el('div', { class: 'quick' }, g.items.map((item) => this.renderQuickSwitch(item))),
+      ]);
     });
-    return [
-      TF.el('p', { class: 'hint', text: TF.t('Highlighted items are hidden or on. Hover for details; All settings has everything.') }),
-      ...TF.quickGroups().map((g) => TF.el('div', { class: 'group' }, [
-        TF.el('h2', { text: TF.t(g.heading) }),
-        TF.el('div', { class: 'pills' }, g.fields.map(pill)),
-      ])),
-    ];
+  },
+
+  countText: (n) => (n === 1 ? TF.t('1 hidden') : TF.t('{n} hidden').replace('{n}', String(n))),
+
+  renderQuickSwitch(item) {
+    const id = `untw-${item.key}`;
+    return TF.el('div', { class: 'toggle', 'data-key': item.key, title: item.desc ? TF.t(item.desc) : null }, [
+      TF.el('label', { for: id }, [TF.t(item.label), item.hint ? ' ' : null, item.hint ? TF.el('span', { class: 'hint', text: TF.t(item.hint) }) : null]),
+      this.switchControl(id, TF.quickState(item, TF.settings), (v) => TF.saveSettings(Object.fromEntries(item.keys.map((k) => [k, v]))),
+        item.keys.length > 1),
+    ]);
   },
 
   /** Category list: Presets first, then every schema section with a preview of what it holds. */
@@ -621,9 +652,15 @@ TF.panel = {
       area.value = s[f.key];
       return area;
     }
+    return this.switchControl(id, s[f.key] ? 'on' : 'off', save);
+  },
+
+  /** On/off switch. From 'mixed', it turns everything on. The switch role has no mixed state, so `canMix` ones stay checkboxes. */
+  switchControl(id, state, save, canMix = false) {
     return TF.el('input', {
-      type: 'checkbox', class: 'switch', role: 'switch', id, checked: !!s[f.key],
+      type: 'checkbox', class: 'switch', role: canMix ? null : 'switch', id, checked: state === 'on', indeterminate: state === 'mixed',
       onchange: (e) => save(e.target.checked),
+      onkeydown: (e) => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.currentTarget.click(); } },
     });
   },
 
@@ -644,8 +681,7 @@ TF.panel = {
     main.scrollTop = scroll;
     if (active && active.classList && active.classList.contains('search')) return; // header is not re-rendered
     let target = null;
-    if (row && row.classList.contains('pill')) target = root.querySelector(`main .pill[data-key="${row.dataset.key}"]`);
-    else if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input, textarea'}`);
+    if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input, textarea'}`);
     else if (inner) target = root.querySelector(`main ${inner}`);
     if (target) target.focus();
   },

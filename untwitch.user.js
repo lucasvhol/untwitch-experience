@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         UnTwitch Experience
 // @namespace    https://github.com/lucasvhol/untwitch-experience
-// @version      0.7.0
+// @version      0.8.0
 // @description  A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.
 // @author       lucasvhol
 // @license      MIT
@@ -21,7 +21,7 @@
 
 (function () {
 'use strict';
-const TF = {"ICON_URL": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAARJklEQVR42u2baWxc13XHf+e+NzMc7pRoinJcC5YdLZa3JA2a2olJqagRG5XlLMxWIECToK0kqins1imCIh+KFEHgZpNkt02RbmjSJJIXLbDRFIgrR3ICJIjTJKK1WbVrUzI3UVyGs717Tz+8NzNvNpKSbMBAdQeXw3nLffeee5b/WR5cbVfb1fb/ucll3zc0ZAbGx+WtsIgjfX3Kvn0O0DefYEND3lt1N4fCucmbxQEeYAHWrLm9O9Wm78Fxh3W6GkwScSH1NRzTAC7627gt55yJfru68wZQXFGF1/Hk55qb//HZs2dnauf6BhFgyIN99voNG1YnNfFnYD5ujFntKOIIiBZeP1rtMW3w1Mu5pnxMMHgYEjino6j7TtEPvvrKyMjrDA157Ntnr5wAAwM+R44EN9y06UOe7+/1jOlfCC6C4tq8a1yrtwLBvzIFJNF6dPlCLIAjYMFeIBOMG4yY1kQ3zrnzNgiGz54+/sRyiCBLCJXHvn32hnU370z4qb1Fm8W6YrCh4z7vlvYPSF9iEy1ed8Rxi+y+Ro+S5jsqGieGlqkipd9KPZuIJedmGMv/iuOZp/TE/DPWk4SfMGmKtrDzf04df2wpIshSbH/juo0PeF7LkwWbsa3eSnl/71+bde2bUYVAwWlpwk2GLc1VmnPzsppGfyT+FEEA34Tjn5j/If8x+XmXtdOa9Fu9QpB/4OVTLx4oreVSCGAAveGGW/q8pBlxFHpS0qUfW/1t099yI5mgiGDCx8dWVlqcRpOrXa6UrpNlEkFiI0QE0AaUUXGoKu1egnOFM3zv/O+7nJsTj8QFrNl45swvJms0TNVCG4j9gAFUfH3YeN4K64r2/b2PmP7UjWSCAh4JDF54u0rYy/tR+q7QV2rkXWp2QCI6Su2OaHzxlT0XFcofMRh8PHzmbYHVyZu4Z+WXjXV563neSmeChwEdGBjwlssBAujate/qMongTF5nVm5o28oHV+2WrA0w+OW9XZJnay+Uak4QqVb6WmMFBNAGVqJapUhsaxWnAWkvwRNju9yJzGFpkc5JQ/7GkydPzlE/owYcMDQUHvMLdxrP9KKim9o/JBpjZ61lwehTno4oYgRPYj3+m/DbxM4baq6PhMxrMI5vKvdXT0WQCCFsav+wAdQY7xor/m9Hi6tbb539GhgflyMhW77TEWhHot/1J281gSsNXq2XwsmHLVCHQ0iIYB1k7AUEr6LiSywtZby0pCmqImx5A7QsDinTUcVKgqHohFXJW2j3VrkiGVEr7wJ+MDAwLkeOLEGAmLT1O4rSYlaQMp2o1k5UQ7jlChycepBb2j/MxtbN5DRgNpjg0PhnmQ1exZNUveqSywE98d+Ko0iL181H+r5Lq9eFjXOoQkq6aDW9TLsZQRKrm62zOQFUfJSywqmVHkUxAgcnH+R4Zh+vLBzDX/UYG9ruZLqQZd69zpw7jzpwtaj0SpCgQsK0lqejWqNDqHCCiAEBz5jEJROgyhSJNjku3Ny2jZezRwnI8dTEdra6R7m98718rP87PDH2h3Qn1tBiOnDqGkO/WswgjZikBIwUTwyj+f9muvgyRhINzKVU4Q50EZdjUQIIuhh0EQyBc9zcdg++SXJgYheBy3F4ahjP28uG9Hv54Kp/osPrIyUSzkFi2l9jmrwRjtLGgDJl4PHxv2CiMBIzt2XJaKBTBLcIBcwi2qeiY7Wkx6Tu9rzCxrZBtq7cTcKkCFyOJ8/v4MXMUfpTq7BqWXCWvFry1pJ3lpyt/M5ZS85FXcPvfOxYXis95wrknMVpAJgIQ0R2UesBVGgVSr7jpRKgwXbElZmiJAxkgknOZV/ljq7N/N41uxF8nClweGoXL84dJW380CyGxg+RqGMq4i4GEQ+jHia6zkTyK4CoiY55EQCrzCa+69JIwS7RmhKgim0qYK9K3gKX59DEME9MfpLzhXNsah1kW98eEl6Kgsvy1Nh2zmSfp83zw12L+QMGIW08WjwvtOdaZc7D8+LRIuF5Vcq9boVaEXNRrTa3sqgKaE6ACtvUzCwCOkaEBbvATPAK08VX+N65P2Cs+Bq3d23m3p6vIephTZGDkzs4OXeUVuPjCFAcSYHR/C94fGKY/WM7Gc29QMKERHc4/Oj8/vFh9o/vZDQfntdIkSrVOEJjhK2gZmnoOVyGCFAvY6WbRTDik5Q2posv8fj4Z3gt8xq3tm1hW/9efElSCLI8NbGd09ljtBofq0WMwJwd5dfz+/n1/D5mg9EIv4UfD5gNRvn1/D5+Nb+fmdj5ZkIqtdRAQyWpiy/SLDdcUsZgMQdFNZyw04CUdDKVO82+sU8xbke5vX0z9/Z8HYOPSsCBiR2cmjtKm0mhOJwqCU3T5vVi8MurKI1t8Gkx3aRNNx6JGl9CqixqtQ7QRTdt+QQwjYghTRCdYCmSNJ1ctGfZP/ZpXs28yu0dW3hg9aN44hPYHAendvJS7hg+hmuTt9GXvpkFO1WB2CWFHgVBHBaHq+y8NJb/5t7d0lRYnhWo1lFoLUEin9ZRJCkdTOZO8/jEp3ndvsqmtkHu6/kGnkngKPDk2HZG5n7Eda3X84Heb9KduIGiZBqi37gDodIAJUq1elKp8Q7lSjjANaKuLuFPSygOXhcXgjMcHP8s0/l5NnVuYduqRwGD1TxPT+/il7PPsTr1Nob6/4Uucz2BowrYhK5XaPqogzyLMEJJlKR2MZfMAa7ata/Ynwp6ix/TaiIkaGW2eI6iFsg5x9tbBri/dy+eJCnYLIcnhjmeOcr1yfW8reVdBEqVKDgtknMXydqLOC00DpTEflT0UixmcEU6gDpXu3rxDbmgEgZTdfiSiLx6w4IrsrFtM1t792AkgaXAgbEdnFg4RkrASRAtJITNnf513NbxUW7r+Cid3m9gtYYPpBR0kzJSrYpWVKkNc+m+gGtwkxL352uFUaiyvCKhExVd4olPxgVsaBsE2cvB8WEcRZ4a38G2ax5jXdtdLNgAIz4B8LaWO1iT3o0ARQ27iAENUaWiVbFFlTgXLj/rsTwOkAaiFzO+cfssESEaWW1jfBY0YEPrIPf37UXEw5Ln4OQOTmeOVRAj4NCyP+Ai84uGAKygc+XYYFkBUh2UrdpMaS4MiyBB10Tm4hZGF6W21FohBaM+Cy4iQu9eDAmsy3NgcgenMsdoLRNBMJHfEMqfpUV8npv+O87mniUpnRR0vt59VqmjgLk8JVivaqUOeUmVL6pVdldqIFT8oSERNrYNsq2kEyIinM48T5upcEKo0Bxp43Fs9h947uKX8DRFQed4Z8enaPc7cerK3IBoFGEO7WKoDI1cFgG0yQJKvCayNBhRLA6L1nQjESe0DXJ/7x6M+CERJrZzOlshgoqjxRieu/BNjlz4Iq3eSrJumvd2/Tl39+yIlKOpzEdqMMQbqgOkybCxh1YDmDBo2SIeKfFJiUfKhF2UMhHWtQ+ytXc3RiKwNP7HnMwco9X3SQj8dPY7PDvzBdKmlwV3gbtXfI6BFTvJORvlJppE4yserF5+SCwWg63lbtXmdwiGgsvwzNSDeCTDUURQtaS8DgZ7Pk9S0oBBFW7p2IKYPRwYG8ZS4ND0MFtlL+tb7+K69Du5Lv2bvJb9GYPdX2CgewdZZys5SWmgq6RKD8llEUBiykyqSVGnGOPatyQ61hU4kTlcZSGcBrT6K7ir60FSJkUKw8/nvst16Xdza+sgrm83T0/9KUGQ5anx7Tyw6m+5o+su7tWv87+553l35yfJOheG22uSJRLHq7HdWSwe4C8qHdJEvWt1cKS5wRVS0hWTIMFhSZku1DlSGI7OfYv/nPxLViVv48Or/pF3dG0B/TqHJnahpsjhqWHU7WZD6/voS95EQbUuP9FQZV+pN+jqRKvermuMt6TphGzk1ZV6EcXS6q/guQvf4odTf0WHt5rp4ks8MfEZRhdGubVtC/ev2oNvEhSCLAcndnI6fwzfgKqNQfFG69RqB+mNUIIq9Z5XbfBBl5l5VFE8TXJ0+iv8aO5LpKQTq0WSpoPJ/Cm+P/Ypxt053tG5hXt7vhHGE0yRAxM7OTkbRpYsQYMMa2meckm1L0sSQIQld7mpwdF6ZOSRIGMn+ens3+Nra3lUpwEp08lF+xL7X/8MZ+Ze5Jb2zWzrfxQRn2IUTzid/TFp8bEaVOhP48SK1OebrywkVpWVLRc+eFF62ovqdaIufhThraS/46o5adoxkaNUihQrSkq6OJ97gdHCCwQ41qcH2NqzB08SqBRDnJA5Vg2WGmWVrjgitMjWxiOzeZ0lpzPkq/oseXeRvM5WKiKiGL2IIHjkdZaszpAndo/OknGT/O7KL/Luzk9QcLBgAza0D3L/NXsBj8DlODS1k1OZUBy0pONjilkuAQj5i1HGlUyKVHOCiOBQkl4b9678CoHLV/KHZQxkyLt5fnTxyxTsPCKVR+V1ht/q3M51LXdQUFuOQDu1tEgXa1vvIh9peyOGBQ1Y1zrA/Sv3cGhyF0WX49DULu6VR7gp/TsE6mKWIZZyWkYlSlMCqNNwTGmm0QRfkqxv3VJXDBOmzSFjizw/87UwkYogAjm9yF1dDzHYs6sqXRb/t6BhjaDW+A7r2wZR9nB48k+Yc+cYyRzk7ektNVOTGB4J//cuCwdIVACoFlUXKcPqPKECebX1qXNRjAp5Oxv671ExQ8ZO8b6ehxnsGSbrgnA0V09YI6bOpnsxB8rK3/Di/AHuW/EINgbMKtBPItGwJee8eOnpcfS8iKcL9gJ5O0ub3xvLvsQjRF5InJoyNxPJukio6HJ6kfd1P8zdXeHiw1SZNK0ZaJQA8sRnQR3r0/ewvuUeLOAiAsdLbIzAgp1hIZjEGF8VPbdsJXikry8Ue8PPDb5k7LgZLxzHFy3n+XUZiRPVkvY3LLgp7ux8iIGeYfKEi18MpWjNmBrrooaihjWqLiJ0nIhhZkkZL/yKjBs3Bk+spz8DOHKkbxlVYmHVNUE+87y1dhJBji88rrJEaZQ2KHJQhayb4u6ez3F39zA5DUKJVGmS1qkPOsRzkmX7LibqMXmP5QxEheOZ/U6MiLV2LC32J9Hi3HLMoA4MDPhnz56dcdb+a9rvlhPzT9sT88/SZsJgZgN9WLd4EQgkz52dD3F312fJY+sWr7Xb2wh3NOM0rY8BWoq0ez4nFp7lVOYZl/a6RbH/PDIyMj8wMOA38eSbioauve22a6Sgx1WDlSlp14/0/5u5tmUdGRvEylCkXL0BlQJJjap5fTEEGvntTR7XiLfqKmWkseyFCROHAm3G41z+JN8f+6Qr6JwY9SdF8zefOnVqqhkw8JrDnyFveuzZ+a6VvScTXsvHC27Oncg8Tae3Rq5NvR1fTBSSlga8LBXvTxyIYXnANDaC1Fm3BgnR0LqkjCEhhpH5H3BwYpfL66wmTNoUg/zHXjp98hdhqexIQ694ERM5ogwNeRefO3Kiq6dnPOGntxY1KyPzB4Ox4gkxJCUp7XiSjBXiuMj8RFFhiSmDyJ90VTyvdTIQBk5cdZajFF3V6mdYArJ2kleyP+a/ph/R52f2WMR6vmkxNij80dkzL/47Q0MeI5dVLB21qNr6xnUbHxAv8Zgn3uqsvYiqunavz6XNiqgWsAnv1mVUpMZmU68U68ZpXK7k1JJ1U2TspBHBpP1urLOjQSHY8fJLIwdLpf6XEPFvSgUP9tk1a27uT6S9h8B8woi51hFEL0y8Wa/qLFWUK5HT5YPqa9bZb2tRvnr27C/H37gXJqrFxQKsXbu2SxLt7xHVOxSuNcYkcYuHnuImx9WYH1d3Ll6gY2penHHEXpkpYDgH7gWC/E/OnDkzWzvXN35L3sIvTfEmvzRVc9+QGRh4i7w2d6RPI5CjXG1X29V2tV1C+z9QOV4bdzD14QAAAABJRU5ErkJggg==", "PLATFORM": "userscript", "VERSION": "0.7.0"};
+const TF = {"ICON_URL": "data:image/png;base64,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", "PLATFORM": "userscript", "VERSION": "0.8.0"};
 
 /* core.js: settings store, DOM helpers, route tracking. */
 
@@ -1145,47 +1145,50 @@ TF.PT = Object.freeze({
   'Hide': 'Ocultar', 'Behavior': 'Comportamento', 'Chat': 'Chat', 'Look': 'Aparência', 'Block': 'Bloquear', 'Channels': 'Canais',
   'Menu': 'Menu', 'Presets': 'Predefinições', 'Home and browse': 'Início e Procurar', 'Following page': 'Página Seguindo',
   'Sidebar and top bar': 'Barra lateral e superior', 'Channel and player': 'Canal e player',
+  // Quick view
+  'Hide in home and browse': 'Ocultar no Início e em Procurar', 'Hide in sidebar and top bar': 'Ocultar nas barras lateral e superior',
+  'Hide in channel, player and chat': 'Ocultar no canal, player e chat', '1 hidden': '1 oculto', '{n} hidden': '{n} ocultos',
   // Home and browse
   'Whole front page': 'Página inicial inteira', 'Everything below the top bar on twitch.tv/': 'Tudo abaixo da barra superior em twitch.tv/',
-  'Carousel': 'Carrossel', 'Featured stream carousel': 'Carrossel de transmissões em destaque',
-  'Live recs': 'Lives sugeridas', 'Recommended live channels': 'Canais ao vivo recomendados',
+  'Featured stream carousel': 'Carrossel de transmissões em destaque',
+  'Recommended streams': 'Transmissões recomendadas', 'Live recs': 'Lives sugeridas', 'Recommended live channels': 'Canais ao vivo recomendados',
   '"Live channels we think you’ll like" and similar rows': '"Canais ao vivo que achamos que você vai gostar" e linhas parecidas',
-  'Category recs': 'Categorias', 'Recommended categories': 'Categorias recomendadas',
+  'Category recs': 'Categorias sugeridas', 'Recommended categories': 'Categorias recomendadas',
   '"Categories we think you’ll like"': '"Categorias que achamos que você vai gostar"',
   'Continue watching': 'Continuar vendo', 'Past broadcasts and highlights rows': 'Linhas de transmissões passadas e destaques',
   'Clips': 'Clipes', 'Clip rows': 'Linhas de clipes', 'Browse tab': 'Aba Procurar',
-  'Viewer counts': 'Espectadores', 'Sidebar, stream cards and channel pages': 'Barra lateral, cartões e páginas de canal',
+  'Viewer counts': 'Contagem de espectadores', 'Sidebar, stream cards and channel pages': 'Barra lateral, cartões e páginas de canal',
   // Following page
   'Following stories': 'Stories', 'Stories on the Following page': 'Stories na página Seguindo',
-  'Following recs': 'Recomendados', 'Recommended channels on the Following page': 'Canais recomendados na página Seguindo',
+  'Following page recommendations': 'Recomendações na página Seguindo', 'Following recs': 'Recomendados', 'Recommended channels on the Following page': 'Canais recomendados na página Seguindo',
   'Following videos': 'Continuar vendo', 'Continue watching on the Following page': 'Continuar assistindo na página Seguindo',
   // Sidebar and top bar
-  'Whole sidebar': 'Barra lateral', 'Recommended': 'Recomendados', 'Recommended channels': 'Canais recomendados',
+  'Whole sidebar': 'Barra lateral inteira', 'Recommended channels': 'Canais recomendados',
   'Your followed channels stay': 'Os canais que você segue continuam', 'Stories': 'Stories',
   'Offline follows': 'Seguidos offline', 'Offline followed channels': 'Canais seguidos offline',
-  '"For you" title': 'Título "Para você"', '"For you" sidebar title': 'Título "Para você" da barra lateral',
-  'The collapse arrow stays': 'A seta de recolher continua', 'Prime': 'Prime', 'Prime Gaming loot': 'Recompensas do Prime Gaming',
-  'Bits': 'Bits', 'Get Bits buttons (diamond icon)': 'Botões de obter Bits (ícone de diamante)',
+  '"For you" sidebar title': 'Título "Para você" da barra lateral',
+  'The collapse arrow stays': 'A seta de recolher continua', 'Prime Gaming loot': 'Recompensas do Prime Gaming',
+  'Get Bits buttons (diamond icon)': 'Botões de obter Bits (ícone de diamante)',
   'Top bar and the bits button in chat': 'Barra superior e o botão de bits no chat',
-  'Whispers': 'Sussurros', 'Inbox': 'Notificações', 'Notifications inbox': 'Caixa de notificações',
-  'Turbo': 'Turbo', 'Turbo offers': 'Ofertas do Turbo',
+  'Whispers (private messages)': 'Sussurros (mensagens privadas)', 'Notifications inbox': 'Caixa de notificações',
+  'Promotions': 'Promoções', 'Prime, Bits, Turbo': 'Prime, Bits, Turbo', 'Turbo offers': 'Ofertas do Turbo',
   'Discounts and the Turbo or "Get Ad-Free" button in the top bar': 'Descontos e o botão do Turbo ou "sem anúncios" na barra superior',
   // Channel and player
-  'Extensions': 'Extensões', 'Extension overlays': 'Extensões sobre o player',
+  'Extensions over the player': 'Extensões sobre o player', 'Extension overlays': 'Sobreposições de extensões',
   'Panels and overlays drawn over the player': 'Painéis e sobreposições desenhados sobre o player',
-  'About panels': 'Painéis Sobre', 'About and channel panels': 'Sobre e painéis do canal',
+  'About and channel panels': 'Sobre e painéis do canal',
   'Everything under the stream info on a channel page': 'Tudo abaixo das informações da transmissão na página do canal',
-  'Leaderboards': 'Rankings', 'Gift and cheer leaderboards': 'Rankings de presentes e cheers',
-  'Gift subs': 'Presentear subs', 'Gift sub buttons': 'Botões de presentear inscrição',
-  'Celebrations': 'Celebrações', 'Celebration effects': 'Efeitos de celebração',
-  'Sale banners': 'Promoções',
+  'Gift and cheer leaderboards': 'Rankings de presentes e cheers',
+  'Gift sub buttons': 'Botões de presentear inscrição',
+  'Celebration effects': 'Efeitos de celebração', 'Full-screen animations and seasonal banners': 'Animações em tela cheia e banners sazonais',
+  'Sale banners': 'Banners de promoção',
   'Gift sub sales and leaderboards above chat and on channel pages': 'Promoções de inscrições e rankings acima do chat e nas páginas de canal',
   // Chat hides
-  'Messages': 'Mensagens', 'Chat messages': 'Mensagens do chat',
+  'Chat messages': 'Mensagens do chat',
   'The message box stays, so you can still talk': 'A caixa de mensagem continua, então você ainda pode conversar',
-  'Highlights': 'Destaques', 'Highlight banners': 'Avisos de destaque',
-  'Hype trains, polls, predictions and drops above chat': 'Hype trains, enquetes, palpites e drops acima do chat',
-  'Hype Chat': 'Hype Chat', 'Pinned Hype Chats and recent events': 'Hype Chats fixados e eventos recentes',
+  'Hype train, poll and drop banners': 'Avisos de hype train, enquetes e drops', 'Highlight banners': 'Avisos de destaque',
+  'Highlights stacked above chat, predictions included': 'Destaques empilhados acima do chat, incluindo palpites',
+  'Pinned Hype Chats and recent events': 'Hype Chats fixados e eventos recentes',
   // Behavior
   'Opening twitch.tv goes to': 'Ao abrir twitch.tv, ir para', 'Front page': 'Página inicial', 'Following': 'Seguindo', 'Browse': 'Procurar',
   'Sort categories by': 'Ordenar categorias por',
@@ -1193,11 +1196,11 @@ TF.PT = Object.freeze({
   'Twitch': 'Twitch', 'For you': 'Para você', 'Most viewers': 'Mais espectadores', 'Fewest': 'Menos', 'Newest': 'Recentes',
   'Stop autoplay': 'Sem autoplay', 'Stop front-page autoplay': 'Impedir reprodução automática na página inicial',
   'Featured streams play only when you press play': 'Transmissões em destaque só tocam quando você aperta o play',
-  'Theatre mode': 'Modo teatro', 'Theatre mode by default': 'Modo teatro por padrão',
+  'Theatre mode by default': 'Modo teatro por padrão',
   'Channels and past broadcasts, once per visit; leaving it sticks': 'Canais e transmissões passadas, uma vez por visita; se você sair, ele não volta',
   'Volume with the mouse wheel': 'Volume com a roda do mouse', 'Scroll over the player': 'Role sobre o player',
   'Off': 'Desligado', 'On': 'Ligado', 'Wheel': 'Roda', 'Shift + wheel': 'Shift + roda',
-  'Expand follows': 'Expandir seguidos', 'Expand followed channels': 'Expandir canais seguidos',
+  'Auto-expand followed channels': 'Expandir canais seguidos automaticamente', 'Expand follows': 'Expandir seguidos', 'Expand followed channels': 'Expandir canais seguidos',
   'Opens "Show More" until every live channel is listed': 'Abre "Mostrar mais" até listar todos os canais ao vivo',
   'Block raids': 'Bloquear raids', 'Don’t follow raids': 'Não seguir raids',
   'Returns to the channel you were watching when it raids another one': 'Volta ao canal que você assistia quando ele faz uma raid em outro',
@@ -1238,8 +1241,6 @@ TF.PT = Object.freeze({
   'Reset everything': 'Redefinir tudo', 'All settings reset.': 'Todas as configurações foram redefinidas.',
   'All settings': 'Todas as opções', 'Settings': 'Configurações', 'Search': 'Buscar', 'Search settings': 'Buscar opções',
   'Back (Esc)': 'Voltar (Esc)', 'Back': 'Voltar', 'Close': 'Fechar', 'Categories': 'Categorias', 'No settings match': 'Nenhuma opção corresponde a',
-  'Highlighted items are hidden or on. Hover for details; All settings has everything.':
-    'Itens destacados estão ocultos ou ligados. Passe o mouse para detalhes; Todas as opções tem tudo.',
   // Presets
   'Twitch default': 'Padrão da Twitch', 'Show everything Twitch shows.': 'Mostra tudo o que a Twitch mostra.',
   'Balanced': 'Equilibrado', 'No recommendations or upsells. Everything you follow stays.': 'Sem recomendações nem ofertas. Tudo o que você segue continua.',
@@ -1252,60 +1253,61 @@ TF.PT = Object.freeze({
 
 /* settings-panel.js: the settings popover (UnTwitch icon in the top bar or the page's corner, the keyboard shortcut, the toolbar button, or the userscript menu).
  *
- * One compact popover with three levels: quick toggles (Hide options + `quick: true` fields) -> "All settings"
+ * One compact popover with three levels: quick switches (TF.QUICK_GROUPS) -> "All settings"
  * category list -> one category's options, with a back button. Search covers every setting from any level.
  * Rendered inside a shadow root so Twitch's CSS can't restyle it and ours can't leak out.
  * Changes apply instantly; there is no Save button.
  */
 
+/** `alias`: earlier or related names, for search only. */
 TF.SETTINGS_SCHEMA = [
   { section: 'Hide', icon: 'hide' },
   { heading: 'Home and browse' },
-  { key: 'hideHomeFeed', short: 'Whole front page', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
-  { key: 'hideHomeCarousel', short: 'Carousel', label: 'Featured stream carousel' },
-  { key: 'hideHomeLiveRecs', short: 'Live recs', label: 'Recommended live channels', desc: '"Live channels we think you\u2019ll like" and similar rows' },
-  { key: 'hideHomeCategoryRecs', short: 'Category recs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"' },
-  { key: 'hideHomeContinueWatching', short: 'Continue watching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
-  { key: 'hideHomeClips', short: 'Clips', label: 'Clip rows' },
-  { key: 'hideBrowseLink', short: 'Browse tab', label: 'Browse tab' },
-  { key: 'hideViewerCounts', short: 'Viewer counts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
+  { key: 'hideHomeFeed', label: 'Whole front page', desc: 'Everything below the top bar on twitch.tv/' },
+  { key: 'hideHomeCarousel', label: 'Featured stream carousel' },
+  { key: 'hideHomeLiveRecs', label: 'Recommended streams', desc: '"Live channels we think you\u2019ll like" and similar rows', alias: ['Live recs', 'Recommended live channels'] },
+  { key: 'hideHomeCategoryRecs', label: 'Recommended categories', desc: '"Categories we think you\u2019ll like"', alias: ['Category recs'] },
+  { key: 'hideHomeContinueWatching', label: 'Continue watching', desc: 'Past broadcasts and highlights rows' },
+  { key: 'hideHomeClips', label: 'Clips', alias: ['Clip rows'] },
+  { key: 'hideBrowseLink', label: 'Browse tab' },
+  { key: 'hideViewerCounts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
   { heading: 'Following page' },
-  { key: 'hideFollowingStories', short: 'Following stories', label: 'Stories on the Following page' },
-  { key: 'hideFollowingRecs', short: 'Following recs', label: 'Recommended channels on the Following page' },
-  { key: 'hideFollowingContinue', short: 'Following videos', label: 'Continue watching on the Following page' },
+  { key: 'hideFollowingStories', label: 'Stories on the Following page', alias: ['Following stories'] },
+  { key: 'hideFollowingRecs', label: 'Following page recommendations', alias: ['Following recs', 'Recommended channels on the Following page'] },
+  { key: 'hideFollowingContinue', label: 'Continue watching on the Following page', alias: ['Following videos'] },
   { heading: 'Sidebar and top bar' },
-  { key: 'hideSideNav', short: 'Whole sidebar', label: 'Whole sidebar' },
-  { key: 'hideRecommendedChannels', short: 'Recommended', label: 'Recommended channels', desc: 'Your followed channels stay' },
-  { key: 'hideStories', short: 'Stories', label: 'Stories' },
-  { key: 'hideOfflineFollows', short: 'Offline follows', label: 'Offline followed channels' },
-  { key: 'hideSideNavHeader', short: '"For you" title', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
-  { key: 'hidePrimeLoot', short: 'Prime', label: 'Prime Gaming loot' },
-  { key: 'hideBits', short: 'Bits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat' },
-  { key: 'hideWhispers', short: 'Whispers', label: 'Whispers' },
-  { key: 'hideNotifications', short: 'Inbox', label: 'Notifications inbox' },
-  { key: 'hideTurboPromo', short: 'Turbo', label: 'Turbo offers', desc: 'Discounts and the Turbo or "Get Ad-Free" button in the top bar' },
+  { key: 'hideSideNav', label: 'Whole sidebar' },
+  { key: 'hideRecommendedChannels', label: 'Recommended channels', desc: 'Your followed channels stay' },
+  { key: 'hideStories', label: 'Stories' },
+  { key: 'hideOfflineFollows', label: 'Offline followed channels', alias: ['Offline follows'] },
+  { key: 'hideSideNavHeader', label: '"For you" sidebar title', desc: 'The collapse arrow stays' },
+  { key: 'hidePrimeLoot', label: 'Prime Gaming loot', alias: ['Promotions'] },
+  { key: 'hideBits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat', alias: ['Promotions'] },
+  { key: 'hideWhispers', label: 'Whispers (private messages)' },
+  { key: 'hideNotifications', label: 'Notifications inbox' },
+  { key: 'hideTurboPromo', label: 'Turbo offers', desc: 'Discounts and the Turbo or "Get Ad-Free" button in the top bar', alias: ['Promotions'] },
   { heading: 'Channel and player' },
-  { key: 'hideExtensions', short: 'Extensions', label: 'Extension overlays', desc: 'Panels and overlays drawn over the player' },
-  { key: 'hidePanels', short: 'About panels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
-  { key: 'hideLeaderboard', short: 'Leaderboards', label: 'Gift and cheer leaderboards' },
-  { key: 'hideGiftButtons', short: 'Gift subs', label: 'Gift sub buttons' },
-  { key: 'hideCelebrations', short: 'Celebrations', label: 'Celebration effects' },
-  { key: 'hideSaleBanners', short: 'Sale banners', label: 'Sale banners', desc: 'Gift sub sales and leaderboards above chat and on channel pages' },
+  { key: 'hideExtensions', label: 'Extensions over the player', desc: 'Panels and overlays drawn over the player', alias: ['Extension overlays'] },
+  { key: 'hidePanels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
+  { key: 'hideLeaderboard', label: 'Gift and cheer leaderboards' },
+  { key: 'hideGiftButtons', label: 'Gift sub buttons' },
+  { key: 'hideCelebrations', label: 'Celebration effects', desc: 'Full-screen animations and seasonal banners' },
+  { key: 'hideSaleBanners', label: 'Sale banners', desc: 'Gift sub sales and leaderboards above chat and on channel pages' },
   { heading: 'Chat' },
-  { key: 'hideChatMessages', short: 'Messages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
-  { key: 'hideCommunityHighlights', short: 'Highlights', label: 'Highlight banners', desc: 'Hype trains, polls, predictions and drops above chat' },
-  { key: 'hidePinnedHypeChat', short: 'Hype Chat', label: 'Pinned Hype Chats and recent events' },
+  { key: 'hideChatMessages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
+  { key: 'hideCommunityHighlights', label: 'Hype train, poll and drop banners', desc: 'Highlights stacked above chat, predictions included', alias: ['Highlight banners'] },
+  { key: 'hidePinnedHypeChat', label: 'Pinned Hype Chats and recent events' },
   { section: 'Behavior', icon: 'player' },
   { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']] },
   { key: 'directorySort', label: 'Sort categories by', desc: 'Default order of live channels in a category; Twitch\u2019s menu still changes it',
     type: 'select', options: [['off', 'Twitch'], ['RELEVANCE', 'For you'], ['VIEWER_COUNT', 'Most viewers'], ['VIEWER_COUNT_ASC', 'Fewest'], ['RECENT', 'Newest']] },
-  { key: 'stopHomeAutoplay', short: 'Stop autoplay', label: 'Stop front-page autoplay', desc: 'Featured streams play only when you press play', quick: true },
-  { key: 'autoTheatre', short: 'Theatre mode', label: 'Theatre mode by default', desc: 'Channels and past broadcasts, once per visit; leaving it sticks', quick: true },
+  { key: 'stopHomeAutoplay', label: 'Stop front-page autoplay', desc: 'Featured streams play only when you press play', alias: ['Stop autoplay'] },
+  { key: 'autoTheatre', label: 'Theatre mode by default', desc: 'Channels and past broadcasts, once per visit; leaving it sticks' },
   { key: 'wheelVolume', label: 'Volume with the mouse wheel', desc: 'Scroll over the player', type: 'select', options: [['off', 'Off'], ['wheel', 'Wheel'], ['shift', 'Shift + wheel']] },
-  { key: 'expandFollows', short: 'Expand follows', label: 'Expand followed channels', desc: 'Opens "Show More" until every live channel is listed', quick: true },
-  { key: 'blockRaids', short: 'Block raids', label: 'Don\u2019t follow raids', desc: 'Returns to the channel you were watching when it raids another one', quick: true },
+  { key: 'expandFollows', label: 'Auto-expand followed channels', desc: 'Opens "Show More" until every live channel is listed', alias: ['Expand follows', 'Expand followed channels'] },
+  { key: 'blockRaids', label: 'Don\u2019t follow raids', desc: 'Returns to the channel you were watching when it raids another one', alias: ['Block raids'] },
   { key: 'skipMatureGate', label: 'Skip the mature content warning', desc: 'Clicks "Start Watching" for you' },
-  { key: 'autoClaimBonus', short: 'Claim bonus', label: 'Auto-claim channel points bonus', quick: true },
+  { key: 'autoClaimBonus', label: 'Auto-claim channel points bonus', alias: ['Claim bonus'] },
   { section: 'Chat', icon: 'chat' },
   { key: 'chatWidth', label: 'Chat width', type: 'range', step: 10 },
   { key: 'chatFontSize', label: 'Chat text size', type: 'select', options: [['default', 'Default'], ['small', 'Small'], ['large', 'Large'], ['huge', 'Huge']] },
@@ -1408,6 +1410,8 @@ TF.CONTROLS_CSS = `
     background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .15s; }
   .switch:checked { background: var(--fill); border-color: var(--fill); }
   .switch:checked::after { transform: translateX(18px); }
+  .switch:indeterminate { background: color-mix(in srgb, var(--fill) 50%, var(--bg3)); border-color: var(--fill); }
+  .switch:indeterminate::after { top: 8px; left: 12px; width: 14px; height: 4px; border-radius: 2px; }
   .seg { display: inline-flex; flex: none; background: var(--bg3); border-radius: 10px; padding: 3px; gap: 2px; }
   .seg button { border: 0; background: transparent; color: var(--fg2); font: inherit; font-size: 13px; padding: 5px 11px;
     border-radius: 8px; cursor: pointer; white-space: nowrap; }
@@ -1415,15 +1419,39 @@ TF.CONTROLS_CSS = `
 `;
 
 
-/** Quick view groups: [{ heading, fields }]: the Hide tab, then fields marked `quick: true`. Pure (unit-tested). */
+/** One quick switch for several settings. Each keeps its own switch in All settings. */
+TF.QUICK_COMBINED = Object.freeze({
+  promotions: { label: 'Promotions', hint: 'Prime, Bits, Turbo', keys: ['hidePrimeLoot', 'hideBits', 'hideTurboPromo'] },
+});
+
+/**
+ * The quick view: everyday options only, by setting key or TF.QUICK_COMBINED name. In `hides` groups a switch that is
+ * on means "hidden", and the title counts them.
+ */
+TF.QUICK_GROUPS = Object.freeze([
+  { heading: 'Hide in home and browse', hides: true, items: ['hideHomeFeed', 'hideHomeLiveRecs', 'hideHomeCategoryRecs',
+    'hideHomeContinueWatching', 'hideHomeClips', 'hideFollowingRecs', 'hideViewerCounts'] },
+  { heading: 'Hide in sidebar and top bar', hides: true, items: ['hideRecommendedChannels', 'hideStories', 'hideOfflineFollows',
+    'hideWhispers', 'promotions'] },
+  { heading: 'Hide in channel, player and chat', hides: true, items: ['hideExtensions', 'hideLeaderboard', 'hideGiftButtons',
+    'hideCelebrations', 'hideChatMessages'] },
+  { heading: 'Behavior', hides: false, items: ['stopHomeAutoplay', 'autoTheatre', 'expandFollows'] },
+]);
+
+/** TF.QUICK_GROUPS with each item resolved to { key, label, desc, hint, keys }. Pure (unit-tested). */
 TF.quickGroups = function quickGroups() {
-  const groups = [];
-  for (const s of TF.schemaSections()) {
-    if (s.section === 'Hide') groups.push(...s.groups.map((g) => ({ heading: g.heading || 'Hide', fields: g.fields })));
-  }
-  const extra = TF.SETTINGS_SCHEMA.filter((f) => f.quick && f.type !== 'select');
-  if (extra.length) groups.push({ heading: 'Behavior', fields: extra });
-  return groups;
+  const resolve = (key) => {
+    if (TF.QUICK_COMBINED[key]) return { key, ...TF.QUICK_COMBINED[key] };
+    const { label, desc } = TF.SETTINGS_SCHEMA.find((f) => f.key === key);
+    return { key, label, desc, keys: [key] };
+  };
+  return TF.QUICK_GROUPS.map((g) => ({ ...g, items: g.items.map(resolve) }));
+};
+
+/** State of a quick switch: 'on', 'off', or 'mixed' when its settings differ. Pure (unit-tested). */
+TF.quickState = function quickState(item, s) {
+  const on = item.keys.filter((k) => s[k]).length;
+  return on === 0 ? 'off' : on === item.keys.length ? 'on' : 'mixed';
 };
 
 TF.PANEL_CSS = `
@@ -1431,7 +1459,7 @@ TF.PANEL_CSS = `
   * { box-sizing: border-box; }
   ${TF.themeCss('.panel')}
   .panel {
-    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(520px, calc(100vw - 32px));
+    position: fixed; top: 58px; right: 16px; z-index: 2147483000; width: min(600px, calc(100vw - 32px));
     max-height: calc(100vh - 72px); display: flex; flex-direction: column; overflow: hidden;
     background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
     font: 13px/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; animation: pop .1s ease-out;
@@ -1453,14 +1481,13 @@ TF.PANEL_CSS = `
   svg { display: block; }
   main { overflow-y: auto; padding: 2px 14px 12px; }
   h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 12px 0 2px; }
-  .hint { color: var(--fg2); font-size: 12px; margin: 8px 0 0; }
-  .group { margin-top: 10px; }
-  .group h2 { margin: 0 0 6px; }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .pill { border: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: inherit; font-size: 12.5px;
-    padding: 4px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .1s, border-color .1s; }
-  .pill:hover { border-color: var(--fg2); }
-  .pill[aria-checked="true"] { background: var(--fill); border-color: var(--fill); color: #fff; }
+  .group { margin-top: 14px; }
+  .group h2 { margin: 0 0 4px; }
+  .count { margin-left: 4px; color: var(--accent); text-transform: none; letter-spacing: 0; }
+  .quick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); column-gap: 28px; }
+  .toggle { display: flex; align-items: center; gap: 12px; min-height: 30px; }
+  .toggle label { flex: 1; min-width: 0; padding: 4px 0; font-weight: 500; cursor: pointer; }
+  .toggle .hint { margin-left: 6px; color: var(--fg2); font-size: 12px; font-weight: 400; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .list .row:last-child { border-bottom: 0; }
   .label { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
@@ -1625,7 +1652,7 @@ TF.panel = {
 
   /** Search covers the section, group, labels, description and choices, in English and the menu language. */
   matches(f, section = '', heading = '') {
-    const texts = [section, heading, f.label, f.short, f.desc, ...(f.options || []).map(([, text]) => text)].filter(Boolean);
+    const texts = [section, heading, f.label, f.desc, ...(f.alias || []), ...(f.options || []).map(([, text]) => text)].filter(Boolean);
     return !this.query || texts.some((text) => `${text}\n${TF.t(text)}`.toLowerCase().includes(this.query));
   },
 
@@ -1670,23 +1697,28 @@ TF.panel = {
     else main.append(...this.renderSection(this.view));
   },
 
-  /**
-   * Quick view: each group is a wrap of pill toggles with short labels (full label and description in the tooltip),
-   * so ~30 options fit in a glance. A highlighted pill means "on" (hidden, for Hide options).
-   */
+  /** Quick view: groups of labeled switches in two aligned columns, or one when the menu is narrow. */
   renderQuick() {
-    const pill = (f) => TF.el('button', {
-      class: 'pill', type: 'button', role: 'switch', 'aria-checked': String(!!TF.settings[f.key]), 'data-key': f.key,
-      title: f.desc ? `${TF.t(f.label)}: ${TF.t(f.desc)}` : TF.t(f.label), text: TF.t(f.short || f.label),
-      onclick: () => TF.saveSettings({ [f.key]: !TF.settings[f.key] }),
+    return TF.quickGroups().map((g, i) => {
+      const id = `untw-quick-${i}`;
+      const hidden = g.hides ? g.items.filter((item) => TF.quickState(item, TF.settings) !== 'off').length : 0;
+      const title = TF.el('h2', { id }, [TF.t(g.heading), hidden ? ' ' : null,
+        hidden ? TF.el('span', { class: 'count', text: this.countText(hidden) }) : null]);
+      return TF.el('div', { class: 'group', role: 'group', 'aria-labelledby': id }, [
+        title, TF.el('div', { class: 'quick' }, g.items.map((item) => this.renderQuickSwitch(item))),
+      ]);
     });
-    return [
-      TF.el('p', { class: 'hint', text: TF.t('Highlighted items are hidden or on. Hover for details; All settings has everything.') }),
-      ...TF.quickGroups().map((g) => TF.el('div', { class: 'group' }, [
-        TF.el('h2', { text: TF.t(g.heading) }),
-        TF.el('div', { class: 'pills' }, g.fields.map(pill)),
-      ])),
-    ];
+  },
+
+  countText: (n) => (n === 1 ? TF.t('1 hidden') : TF.t('{n} hidden').replace('{n}', String(n))),
+
+  renderQuickSwitch(item) {
+    const id = `untw-${item.key}`;
+    return TF.el('div', { class: 'toggle', 'data-key': item.key, title: item.desc ? TF.t(item.desc) : null }, [
+      TF.el('label', { for: id }, [TF.t(item.label), item.hint ? ' ' : null, item.hint ? TF.el('span', { class: 'hint', text: TF.t(item.hint) }) : null]),
+      this.switchControl(id, TF.quickState(item, TF.settings), (v) => TF.saveSettings(Object.fromEntries(item.keys.map((k) => [k, v]))),
+        item.keys.length > 1),
+    ]);
   },
 
   /** Category list: Presets first, then every schema section with a preview of what it holds. */
@@ -1873,9 +1905,15 @@ TF.panel = {
       area.value = s[f.key];
       return area;
     }
+    return this.switchControl(id, s[f.key] ? 'on' : 'off', save);
+  },
+
+  /** On/off switch. From 'mixed', it turns everything on. The switch role has no mixed state, so `canMix` ones stay checkboxes. */
+  switchControl(id, state, save, canMix = false) {
     return TF.el('input', {
-      type: 'checkbox', class: 'switch', role: 'switch', id, checked: !!s[f.key],
+      type: 'checkbox', class: 'switch', role: canMix ? null : 'switch', id, checked: state === 'on', indeterminate: state === 'mixed',
       onchange: (e) => save(e.target.checked),
+      onkeydown: (e) => { if (e.key === 'Enter' && !e.repeat) { e.preventDefault(); e.currentTarget.click(); } },
     });
   },
 
@@ -1896,8 +1934,7 @@ TF.panel = {
     main.scrollTop = scroll;
     if (active && active.classList && active.classList.contains('search')) return; // header is not re-rendered
     let target = null;
-    if (row && row.classList.contains('pill')) target = root.querySelector(`main .pill[data-key="${row.dataset.key}"]`);
-    else if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input, textarea'}`);
+    if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input, textarea'}`);
     else if (inner) target = root.querySelector(`main ${inner}`);
     if (target) target.focus();
   },

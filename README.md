@@ -4,7 +4,7 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.7.0-9147ff?style=flat-square" alt="Version 0.7.0" />
+    <img src="https://img.shields.io/badge/version-0.8.0-9147ff?style=flat-square" alt="Version 0.8.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
     <img src="https://img.shields.io/badge/55_options_%2B_3_presets-2ea44f?style=flat-square" alt="55 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
@@ -26,7 +26,7 @@ front page, recommended channels and upsells) and adds a short, curated set of t
 [FrankerFaceZ](https://github.com/FrankerFaceZ/FrankerFaceZ) for: theatre mode by default, chat width and text size, auto-claiming
 the channel points bonus, volume by mouse wheel, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
 
-- **Compact, quick menu.** A small popover opens on every Hide option and the main behaviors as one-click pills (highlighted = on; hover for details). **All settings** lists the categories; Esc steps back. Every switch applies instantly, no Save button.
+- **Compact, quick menu.** A small popover opens on the 20 everyday options as labeled switches: on means hidden in the **Hide** groups, whose titles count what is hidden. **Promotions** sets Prime, Bits and Turbo together. **All settings** has every option; Esc steps back. Every switch applies instantly, no Save button.
 - **No flash.** CSS is injected at `document_start`, before Twitch paints.
 - **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
 - **Yours per channel.** Give a channel its own chat width, theatre mode or hidden parts, and block categories, channels or tags.
@@ -78,10 +78,10 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | :--- | :---: | :--- |
 | **Hide the whole front page** | Off | Hides everything on `twitch.tv/`, leaving links to Following, Browse and Search |
 | **Featured stream carousel** | Off | The autoplaying carousel at the top of the front page |
-| **Recommended live channels** | Off | "Live channels we think you'll like" and similar rows |
+| **Recommended streams** | Off | "Live channels we think you'll like" and similar rows |
 | **Recommended categories** | Off | "Categories we think you'll like" |
 | **Continue watching** | Off | Past broadcast and highlight rows |
-| **Clip rows** | Off | Clip shelves on the front page |
+| **Clips** | Off | Clip shelves on the front page |
 | **Opening twitch.tv goes to** `JS` | Front page | Redirects the bare front page to **Following** or **Browse** |
 | **Sort categories by** `JS` | Twitch | Opens categories and Browse › Live channels sorted by **For you**, **Most viewers**, **Fewest viewers** or **Newest** (like FrankerFaceZ's Force Default Sorting). Picking another order in Twitch's menu still works |
 | **Stop front-page autoplay** `JS` | **On** | Featured streams play only when you press play (the mini player you kept is untouched) |
@@ -92,7 +92,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Stories** | Off | The Stories row at the top |
-| **Recommended channels** | Off | The recommended row between your channels |
+| **Following page recommendations** | Off | The recommended row between your channels |
 | **Continue watching** | Off | Past broadcasts you started |
 
 ### Block
@@ -108,7 +108,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide Stories** | **On** | The Stories row in the sidebar |
 | **Hide offline followed channels** | Off | Only live follows are listed |
 | **Hide the "For you" title** | Off | The sidebar heading; the collapse arrow stays |
-| **Expand followed channels** `JS` | Off | Opens "Show More" until every live channel is listed |
+| **Auto-expand followed channels** `JS` | Off | Opens "Show More" until every live channel is listed |
 
 ### Top bar
 | Option | Default | What it does |
@@ -116,7 +116,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Minimal top bar** | Off | The bar slides away and comes back when you hover the top edge |
 | **Hide Prime Gaming loot** | **On** | The crown / loot button (and the Luna link) |
 | **Hide Get Bits buttons** | Off | Top bar and the bits button in the chat box |
-| **Hide whispers** | Off | Whisper threads and the whisper button |
+| **Hide whispers (private messages)** | Off | Whisper threads and the whisper button |
 | **Hide notifications inbox** | Off | The inbox / notifications button |
 | **Hide Turbo offers** | Off | Turbo discounts and the Turbo or "Get Ad-Free" button |
 
@@ -127,7 +127,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Volume with the mouse wheel** `JS` | Off | Wheel, or Shift + wheel, over the player |
 | **Don't follow raids** `JS` | Off | Returns to the channel you were watching when it raids another one |
 | **Skip the mature content warning** `JS` | Off | Clicks "Start Watching" on the content classification gate |
-| **Hide extension overlays** | Off | Extension panels and overlays drawn over the player |
+| **Hide extensions over the player** | Off | Extension panels and overlays drawn over the player |
 | **Hide About and channel panels** | Off | Everything under the stream info on a channel page |
 | **Hide gift and cheer leaderboards** | Off | Leaderboards and pinned cheers above chat |
 | **Hide gift sub buttons** | Off | Gift buttons in the channel header |
@@ -138,7 +138,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Hide chat messages** | Off | Messages are hidden, the input stays so you can still talk |
-| **Hide highlight banners** | Off | Hype trains, polls, predictions and drops stacked above chat |
+| **Hide hype train, poll and drop banners** | Off | Hype trains, polls, predictions and drops stacked above chat |
 | **Hide pinned Hype Chats and recent events** | Off | Paid pinned messages and the "last events" strip |
 | **Auto-claim channel points bonus** `JS` | Off | Clicks the bonus chest when it appears (checked every 5 s) |
 | **Chat width** | Default | Slider from `240px` to `800px`, including theatre mode |
@@ -196,7 +196,7 @@ installed straight from GitHub; CI fails if they are stale.
 | `src/features.js` | Redirects, autoplay stop, theatre mode, raids, wheel volume, clicks, and tagging of rows and blocked cards |
 | `src/presets.js` | Declutter presets, kept-setting merge logic, settings backups |
 | `src/i18n.js` | Menu language and Portuguese texts |
-| `src/settings-panel.js` | Shadow DOM settings popover (quick toggles → All settings → category), search, on-page menu buttons, toolbar message |
+| `src/settings-panel.js` | Shadow DOM settings popover (quick switches → All settings → category), search, on-page menu buttons, toolbar message |
 | `src/main.js` | Entry point |
 | `src/extension/background.js` | Toolbar button: toggles the menu in the Twitch tab, or opens Twitch |
 
@@ -213,7 +213,7 @@ npm run package:ext      # zip for AMO in web-ext-artifacts/
 
 1. Add its default to `TF.DEFAULTS` in `src/core.js` (and `TF.ENUMS` for a choice).
 2. Add CSS to `TF.LAYOUT_RULES` / `TF.LAYOUT_VALUE_RULES` in `src/layout.js`, or behavior to `src/features.js`.
-3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (a Hide option shows in the quick view automatically; mark others `quick: true` to add them there), and its Portuguese text to `src/i18n.js`.
+3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (for an everyday option, also add its key to `TF.QUICK_GROUPS` there, keeping the quick view at about 20), and its Portuguese text to `src/i18n.js`.
    If presets should leave it alone, list it in `TF.PRESET_KEEP`.
 4. `python build.py && npm test`; the tests check that defaults, schema, enums and presets stay in sync.
 
