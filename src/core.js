@@ -62,7 +62,8 @@ TF.DEFAULTS = Object.freeze({
   channelOverrides: {},
   // Settings menu
   panelTheme: 'auto', // TF.ENUMS.panelTheme; auto follows Twitch's dark mode
-  navButton: true, // gear button in Twitch's top bar
+  navButton: true, // menu button in Twitch's top bar
+  floatingButton: true, // menu button in the page's corner, also in theatre mode
   hotkey: 'Alt+U', // opens the menu; see TF.hotkeyFrom
   language: 'auto', // TF.ENUMS.language; auto follows Twitch's interface language
 });

@@ -96,7 +96,7 @@ test('Hide category shows sub-headings and descriptions', () => {
 test('search finds settings from any level; Escape clears, then goes back, then closes', () => {
   const { TF, $, $$, key, search, go } = openPanel();
   go('Menu');
-  search('theatre');
+  search('theatre mode by default');
   assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['autoTheatre']);
   search('chat width');
   assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['chatWidth']);
@@ -296,4 +296,24 @@ test('recording a shortcut replaces the old one without toggling the menu', () =
   key(btn, 'u', { altKey: true, shiftKey: true });
   assert.equal(TF.settings.hotkey, 'Alt+Shift+U');
   assert.ok(TF.panel.isOpen());
+});
+
+test('the floating button opens the menu beside it, can be switched off, and stays out of popped-out chats', () => {
+  const { TF, window } = loadTF({ html: TOPNAV });
+  TF.panel.init();
+  TF.panel.syncButtons();
+  const button = () => window.document.getElementById('untw-float');
+  const click = () => { button().dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true })); button().click(); };
+  click();
+  assert.ok(TF.panel.root.querySelector('.panel.corner'));
+  click();
+  assert.ok(!TF.panel.isOpen());
+  TF.panel.syncButtons();
+  assert.equal(window.document.querySelectorAll('#untw-float').length, 1);
+  TF.saveSettings({ floatingButton: false });
+  assert.equal(button(), null);
+  assert.ok(window.document.getElementById('untw-gear'), 'the top bar button is separate');
+  const popout = loadTF({ html: TOPNAV, url: 'https://www.twitch.tv/popout/one/chat' });
+  popout.TF.panel.syncButtons();
+  assert.equal(popout.window.document.getElementById('untw-float'), null);
 });

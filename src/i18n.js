@@ -93,7 +93,9 @@ TF.PT = Object.freeze({
   'Channels with their own settings': 'Canais com configurações próprias', 'settings removed.': 'configurações removidas.',
   // Menu
   'Menu theme': 'Tema do menu', 'Auto': 'Automático', 'Light': 'Claro', 'Dark': 'Escuro',
-  'Gear button in the top bar': 'Botão de engrenagem na barra superior',
+  'Menu button in the top bar': 'Botão do menu na barra superior',
+  'Floating menu button': 'Botão flutuante do menu',
+  'In the bottom left corner of every page, also in theatre mode': 'No canto inferior esquerdo de todas as páginas, também no modo teatro',
   'The keyboard shortcut and toolbar button always open this menu': 'O atalho de teclado e o botão da extensão sempre abrem este menu',
   'Keyboard shortcut': 'Atalho de teclado',
   'Click, then press Ctrl, Alt or Meta with a letter or number, or a function key': 'Clique e aperte Ctrl, Alt ou Meta com uma letra ou número, ou uma tecla de função',

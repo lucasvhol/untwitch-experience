@@ -4,9 +4,9 @@
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.6.0-9147ff?style=flat-square" alt="Version 0.6.0" />
+    <img src="https://img.shields.io/badge/version-0.7.0-9147ff?style=flat-square" alt="Version 0.7.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
-    <img src="https://img.shields.io/badge/54_options_%2B_3_presets-2ea44f?style=flat-square" alt="54 options and 3 presets" />
+    <img src="https://img.shields.io/badge/55_options_%2B_3_presets-2ea44f?style=flat-square" alt="55 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
   </p>
 
@@ -41,7 +41,7 @@ Until it is on addons.mozilla.org:
 
 1. Download or clone this repository.
 2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `extension/manifest.json`.
-3. Open Twitch. Click the **UnTwitch** toolbar button, the **gear** in Twitch's top bar, or press <kbd>Alt</kbd>+<kbd>U</kbd>.
+3. Open Twitch. Click the **UnTwitch** toolbar button, the **UnTwitch icon** in Twitch's top bar or the bottom left corner, or press <kbd>Alt</kbd>+<kbd>U</kbd>.
 
 To get a signed `.xpi` for permanent install, run `npm run package:ext` and submit the zip to AMO
 (listed, or "on your own" for self-distribution). The add-on asks for `storage` and access to `www.twitch.tv` only,
@@ -53,7 +53,7 @@ and declares no data collection.
 2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js) and click **Install**.
    While this repository is private, that link (and automatic updates) only works signed in to GitHub: open the file on GitHub and
    paste its contents into a new script instead.
-3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the top-bar gear, or your manager's menu → **Settings**.
+3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the UnTwitch icon on the page, or your manager's menu → **Settings**.
 
 ## Presets
 
@@ -156,7 +156,8 @@ hidden chat messages, highlight banners, extensions or panels.
 | **Reduce animations** | Off | Instant menus and page transitions (player untouched) |
 | **Custom CSS** | Empty | Your own styles, added after UnTwitch's. Only paste CSS you trust |
 | **Menu theme** | Auto | Auto follows Twitch's dark mode, or force Light / Dark |
-| **Gear button in the top bar** | **On** | The shortcut and the toolbar button always work |
+| **Menu button in the top bar** | **On** | The UnTwitch icon next to your notifications. The shortcut and the toolbar button always work |
+| **Floating menu button** | **On** | The UnTwitch icon in the bottom left corner of every page, also in theatre mode |
 | **Keyboard shortcut** | <kbd>Alt</kbd>+<kbd>U</kbd> | Any Ctrl, Alt or Meta combination, or a function key |
 | **Menu language** | Auto | English or Português |
 | **Export / Import settings** | | JSON backup; importing can be undone |
@@ -195,7 +196,7 @@ installed straight from GitHub; CI fails if they are stale.
 | `src/features.js` | Redirects, autoplay stop, theatre mode, raids, wheel volume, clicks, and tagging of rows and blocked cards |
 | `src/presets.js` | Declutter presets, kept-setting merge logic, settings backups |
 | `src/i18n.js` | Menu language and Portuguese texts |
-| `src/settings-panel.js` | Shadow DOM settings popover (quick toggles → All settings → category), search, top-bar gear, toolbar message |
+| `src/settings-panel.js` | Shadow DOM settings popover (quick toggles → All settings → category), search, on-page menu buttons, toolbar message |
 | `src/main.js` | Entry point |
 | `src/extension/background.js` | Toolbar button: toggles the menu in the Twitch tab, or opens Twitch |
 

@@ -1,6 +1,6 @@
 (function () {
 'use strict';
-const TF = {"ICON_URL": "data:image/png;base64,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", "PLATFORM": "extension", "VERSION": "0.6.0"};
+const TF = {"ICON_URL": "data:image/png;base64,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", "PLATFORM": "extension", "VERSION": "0.7.0"};
 
 /* core.js: settings store, DOM helpers, route tracking. */
 
@@ -66,7 +66,8 @@ TF.DEFAULTS = Object.freeze({
   channelOverrides: {},
   // Settings menu
   panelTheme: 'auto', // TF.ENUMS.panelTheme; auto follows Twitch's dark mode
-  navButton: true, // gear button in Twitch's top bar
+  navButton: true, // menu button in Twitch's top bar
+  floatingButton: true, // menu button in the page's corner, also in theatre mode
   hotkey: 'Alt+U', // opens the menu; see TF.hotkeyFrom
   language: 'auto', // TF.ENUMS.language; auto follows Twitch's interface language
 });
@@ -1047,7 +1048,7 @@ TF.features = {
 TF.PRESET_KEEP = Object.freeze(['homeRedirect', 'directorySort', 'stopHomeAutoplay', 'autoTheatre', 'skipMatureGate', 'autoClaimBonus',
   'expandFollows', 'blockRaids', 'wheelVolume', 'blockedCategories', 'blockedChannels', 'blockedTags', 'channelOverrides',
   'hideSideNav', 'hideChatMessages', 'chatWidth', 'chatFontSize', 'minimalNav', 'siteFont', 'squareAvatars', 'reduceAnimations', 'customCss',
-  'panelTheme', 'navButton', 'hotkey', 'language']);
+  'panelTheme', 'navButton', 'floatingButton', 'hotkey', 'language']);
 
 TF.PRESETS = Object.freeze({
   twitch: {
@@ -1203,7 +1204,9 @@ TF.PT = Object.freeze({
   'Channels with their own settings': 'Canais com configurações próprias', 'settings removed.': 'configurações removidas.',
   // Menu
   'Menu theme': 'Tema do menu', 'Auto': 'Automático', 'Light': 'Claro', 'Dark': 'Escuro',
-  'Gear button in the top bar': 'Botão de engrenagem na barra superior',
+  'Menu button in the top bar': 'Botão do menu na barra superior',
+  'Floating menu button': 'Botão flutuante do menu',
+  'In the bottom left corner of every page, also in theatre mode': 'No canto inferior esquerdo de todas as páginas, também no modo teatro',
   'The keyboard shortcut and toolbar button always open this menu': 'O atalho de teclado e o botão da extensão sempre abrem este menu',
   'Keyboard shortcut': 'Atalho de teclado',
   'Click, then press Ctrl, Alt or Meta with a letter or number, or a function key': 'Clique e aperte Ctrl, Alt ou Meta com uma letra ou número, ou uma tecla de função',
@@ -1226,7 +1229,7 @@ TF.PT = Object.freeze({
   'Front page hidden.': 'Página inicial oculta.',
 });
 
-/* settings-panel.js: the settings popover (gear in Twitch's top bar, the keyboard shortcut, the toolbar button, or the userscript menu).
+/* settings-panel.js: the settings popover (UnTwitch icon in the top bar or the page's corner, the keyboard shortcut, the toolbar button, or the userscript menu).
  *
  * One compact popover with three levels: quick toggles (Hide options + `quick: true` fields) -> "All settings"
  * category list -> one category's options, with a back button. Search covers every setting from any level.
@@ -1299,7 +1302,8 @@ TF.SETTINGS_SCHEMA = [
   { key: 'channelOverrides', label: 'Settings for one channel', desc: 'Override the general settings where you want something different', type: 'channels' },
   { section: 'Menu', icon: 'menu' },
   { key: 'panelTheme', label: 'Menu theme', type: 'select', options: [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']] },
-  { key: 'navButton', label: 'Gear button in the top bar', desc: 'The keyboard shortcut and toolbar button always open this menu' },
+  { key: 'navButton', label: 'Menu button in the top bar', desc: 'The keyboard shortcut and toolbar button always open this menu' },
+  { key: 'floatingButton', label: 'Floating menu button', desc: 'In the bottom left corner of every page, also in theatre mode' },
   { key: 'hotkey', label: 'Keyboard shortcut', desc: 'Click, then press Ctrl, Alt or Meta with a letter or number, or a function key', type: 'hotkey' },
   { key: 'language', label: 'Menu language', type: 'select', options: [['auto', 'Auto'], ['en', 'English'], ['pt', 'Portugu\u00EAs']] },
 ];
@@ -1411,6 +1415,7 @@ TF.PANEL_CSS = `
     background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
     font: 13px/1.4 Inter, Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif; animation: pop .1s ease-out;
   }
+  .panel.corner { top: auto; right: auto; bottom: 124px; left: 16px; max-height: calc(100vh - 140px); }
   @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
   header { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid var(--line); }
   .logo { width: 22px; height: 22px; flex: none; margin-left: 6px; user-select: none; }
@@ -1493,7 +1498,7 @@ TF.panel = {
   /** Shadow root of the open panel (tests use this too). */
   get root() { return this.host ? this.host.shadowRoot : null; },
 
-  /** anchor: the element that opened the panel (gear); clicks on it toggle instead of counting as "outside". */
+  /** anchor: the element that opened the panel (a menu button); clicks on it toggle instead of counting as "outside". */
   open(anchor = null) {
     if (this.isOpen()) return;
     this.anchor = anchor;
@@ -1504,7 +1509,7 @@ TF.panel = {
     const root = this.host.attachShadow({ mode: 'open' });
     root.append(TF.el('style', { text: TF.PANEL_CSS }));
     const panel = TF.el('div', {
-      class: 'panel', role: 'dialog', 'aria-labelledby': 'untw-title', 'data-theme': TF.panelThemeFor(TF.settings.panelTheme),
+      class: `panel${anchor && anchor.id === 'untw-float' ? ' corner' : ''}`, role: 'dialog', 'aria-labelledby': 'untw-title', 'data-theme': TF.panelThemeFor(TF.settings.panelTheme),
     }, [TF.el('header'), TF.el('main'), TF.el('div', { class: 'notice', role: 'status' })]);
     // Keep Twitch's global hotkeys (alt+t, alt+x, space...) from firing while the panel has focus.
     for (const type of ['keydown', 'keypress', 'keyup']) {
@@ -1536,8 +1541,8 @@ TF.panel = {
   onOutside: (e) => {
     const p = TF.panel;
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
-    // The gear toggles the menu by itself, also when the shortcut opened it.
-    if (path.includes(p.host) || path.some((n) => n === p.anchor || n.id === 'untw-gear')) return;
+    // The menu buttons toggle it by themselves, also when the shortcut opened it.
+    if (path.includes(p.host) || path.some((n) => n === p.anchor || n.id === 'untw-gear' || n.id === 'untw-float')) return;
     p.close();
   },
 
@@ -1876,31 +1881,51 @@ TF.panel = {
     if (target) target.focus();
   },
 
-  /** Gear button in Twitch's top bar, left of the notifications / user menu. */
+  syncButtons() {
+    this.syncNavButton();
+    this.syncFloatingButton();
+  },
+
+  /** A button that toggles the menu, with the UnTwitch icon (a drawn one when the build has no icon). */
+  menuButton(id, size, style, restBackground) {
+    let icon = TF.ICON_URL && TF.el('img', { src: TF.ICON_URL, alt: '', width: String(size), height: String(size), draggable: 'false', style: 'display:block' });
+    if (!icon) icon = TF.icon('menu', size);
+    return TF.el('button', {
+      id, type: 'button', title: this.buttonTitle(), 'aria-label': `${TF.NAME} settings`, 'aria-haspopup': 'dialog',
+      style: `border:0;flex:none;cursor:pointer;display:inline-grid;place-items:center;background:${restBackground};${style}`,
+      onclick: (e) => this.toggle(e.currentTarget),
+      onmouseenter: (e) => { e.currentTarget.style.background = 'var(--color-background-button-text-hover,rgba(83,83,95,.48))'; e.currentTarget.style.opacity = '1'; },
+      onmouseleave: (e) => { e.currentTarget.style.background = restBackground; e.currentTarget.style.opacity = id === 'untw-float' ? '.65' : '1'; },
+    }, [icon]);
+  },
+
+  buttonTitle: () => `${TF.NAME} (${TF.settings.hotkey})`,
+
+  /** Remove a button that is switched off, or refresh the one there. Returns true when a new one is needed. */
+  needsButton(id, wanted) {
+    const existing = document.getElementById(id);
+    if (!wanted) { if (existing) existing.remove(); return false; }
+    if (existing && existing.title !== this.buttonTitle()) existing.title = this.buttonTitle();
+    return !existing;
+  },
+
+  /** Menu button in Twitch's top bar, left of the notifications / user menu. */
   syncNavButton() {
-    const existing = document.getElementById('untw-gear');
-    if (!TF.settings.navButton) { if (existing) existing.remove(); return; }
-    const title = `${TF.NAME} (${TF.settings.hotkey})`;
-    if (existing && existing.isConnected) { if (existing.title !== title) existing.title = title; return; }
+    if (!this.needsButton('untw-gear', TF.settings.navButton)) return;
     const right = document.querySelector('.top-nav__menu > div:last-child');
     if (!right) return;
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    for (const [k, v] of [['viewBox', '0 0 24 24'], ['width', '20'], ['height', '20'], ['aria-hidden', 'true']]) svg.setAttribute(k, v);
-    const path = document.createElementNS(svgNS, 'path');
-    path.setAttribute('fill', 'currentColor');
-    path.setAttribute('d', 'M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z');
-    svg.append(path);
-    const btn = TF.el('button', {
-      id: 'untw-gear', type: 'button', title, 'aria-label': `${TF.NAME} settings`,
-      style: 'width:30px;height:30px;margin:0 4px;border:0;border-radius:4px;background:transparent;flex:none;'
-        + 'color:var(--color-fill-button-icon,currentColor);cursor:pointer;display:inline-grid;place-items:center;',
-      'aria-haspopup': 'dialog',
-      onclick: (e) => this.toggle(e.currentTarget),
-      onmouseenter: (e) => { e.currentTarget.style.background = 'var(--color-background-button-text-hover,rgba(83,83,95,.48))'; },
-      onmouseleave: (e) => { e.currentTarget.style.background = 'transparent'; },
-    }, [svg]);
-    right.prepend(btn);
+    right.prepend(this.menuButton('untw-gear', 22, 'width:30px;height:30px;margin:0 4px;border-radius:4px;color:var(--color-fill-button-icon,currentColor);', 'transparent'));
+  },
+
+  /**
+   * Menu button in the bottom left corner: above the player's controls and clear of the chat box. Over the theatre-mode
+   * player (z-index 3000), where the top bar is covered. Not in popped-out chats, which have no room for it.
+   */
+  syncFloatingButton() {
+    const wanted = TF.settings.floatingButton && !/^\/(popout|embed)\//.test(location.pathname);
+    if (!this.needsButton('untw-float', wanted) || !document.body) return;
+    document.body.append(this.menuButton('untw-float', 24, 'position:fixed;left:12px;bottom:76px;z-index:4000;width:40px;height:40px;'
+      + 'border-radius:50%;color:#fff;opacity:.65;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:opacity .15s;', 'rgba(24,24,27,.85)'));
   },
 
   init() {
@@ -1920,13 +1945,13 @@ TF.panel = {
       if (!e.repeat) TF.panel.toggle(); // holding the keys must not flicker the menu
     }, true);
     TF.onSettings(() => {
-      this.syncNavButton();
+      this.syncButtons();
       if (!this.bulkSave) this.notice = null; // undoing now would also drop this newer change
       if (this.isOpen()) this.refreshValues();
     });
-    TF.onNavigate(() => { this.syncNavButton(); if (this.isOpen() && this.view === 'Channels') this.refreshValues(); });
+    TF.onNavigate(() => { this.syncButtons(); if (this.isOpen() && this.view === 'Channels') this.refreshValues(); });
     // Twitch re-renders the top bar (login state, theme switch); re-check cheaply instead of observing the whole tree.
-    setInterval(() => this.syncNavButton(), 2000);
+    setInterval(() => this.syncButtons(), 2000);
   },
 };
 

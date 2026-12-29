@@ -4,7 +4,7 @@
 TF.PRESET_KEEP = Object.freeze(['homeRedirect', 'directorySort', 'stopHomeAutoplay', 'autoTheatre', 'skipMatureGate', 'autoClaimBonus',
   'expandFollows', 'blockRaids', 'wheelVolume', 'blockedCategories', 'blockedChannels', 'blockedTags', 'channelOverrides',
   'hideSideNav', 'hideChatMessages', 'chatWidth', 'chatFontSize', 'minimalNav', 'siteFont', 'squareAvatars', 'reduceAnimations', 'customCss',
-  'panelTheme', 'navButton', 'hotkey', 'language']);
+  'panelTheme', 'navButton', 'floatingButton', 'hotkey', 'language']);
 
 TF.PRESETS = Object.freeze({
   twitch: {
