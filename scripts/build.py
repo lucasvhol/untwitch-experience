@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Build both distributables from src/:
 
-- untwitch.user.js   userscript (Tampermonkey / Violentmonkey)
-- extension/         Firefox add-on (Manifest V3): manifest.json, content.js, background.js, icons
+- dist/untwitch.user.js  userscript (Tampermonkey / Violentmonkey)
+- dist/extension/        Firefox add-on (Manifest V3): manifest.json, content.js, background.js, icons
 
 Usage:
-    python build.py          # write all outputs
-    python build.py --check  # fail if any committed output is out of date (CI)
+    python scripts/build.py          # write all outputs
+    python scripts/build.py --check  # fail if any committed output is out of date (CI)
 """
 from __future__ import annotations
 
@@ -16,13 +16,14 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 ASSETS = ROOT / "assets"
-USERSCRIPT = ROOT / "untwitch.user.js"
-EXT = ROOT / "extension"
-# Order matters: later modules use helpers defined by earlier ones.
-MODULES = ("core.js", "layout.js", "features.js", "presets.js", "i18n.js", "settings-panel.js", "main.js")
+DIST = ROOT / "dist"
+USERSCRIPT = DIST / "untwitch.user.js"
+EXT = DIST / "extension"
+# Shared with tests/helpers.js. Order matters: later modules use helpers defined by earlier ones.
+MODULES: list[str] = json.loads((SRC / "modules.json").read_text(encoding="utf-8"))
 EXT_ICON_SIZES = (16, 32, 48, 96, 128)
 MATCHES = ["https://www.twitch.tv/*"]
 GECKO_ID = "untwitch@lucasvhol.github.io"
@@ -97,14 +98,14 @@ def main() -> int:
     if args.check:
         stale = [p for p, data in files.items() if not p.exists() or p.read_bytes() != data]
         for p in stale:
-            print(f"{p.relative_to(ROOT)} is out of date: run `python build.py`", file=sys.stderr)
+            print(f"{p.relative_to(ROOT)} is out of date: run `python scripts/build.py`", file=sys.stderr)
         if not stale:
             print(f"{len(files)} built files are up to date")
         return 1 if stale else 0
     for path, data in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
-    print(f"wrote {len(files)} files (v{package()['version']}): {USERSCRIPT.name}, {EXT.name}/")
+    print(f"wrote {len(files)} files (v{package()['version']}): {USERSCRIPT.relative_to(ROOT)}, {EXT.relative_to(ROOT)}/")
     return 0
 
 

@@ -7,8 +7,8 @@
 // @license      MIT
 // @homepageURL  https://github.com/lucasvhol/untwitch-experience
 // @supportURL   https://github.com/lucasvhol/untwitch-experience/issues
-// @updateURL    https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js
-// @downloadURL  https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js
+// @updateURL    https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js
+// @downloadURL  https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js
 // @icon         {{ICON}}
 // @match        https://www.twitch.tv/*
 // @run-at       document-start
