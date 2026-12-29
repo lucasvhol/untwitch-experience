@@ -1,21 +1,18 @@
 <div align="center">
-  <img src="./assets/icon-256.png" alt="UnTwitch Experience" width="112" />
-  <h1>UnTwitch Experience</h1>
-  <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
-  <p>
-    <img src="https://img.shields.io/badge/version-0.8.0-9147ff?style=flat-square" alt="Version 0.8.0" />
-    <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
-    <img src="https://img.shields.io/badge/55_options_%2B_3_presets-2ea44f?style=flat-square" alt="55 options and 3 presets" />
-    <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
-  </p>
+<img src="assets/icon-256.png" alt="UnTwitch Experience icon" width="112" height="112">
 
-  <p>
-    <a href="#install"><strong>Install</strong></a> ·
-    <a href="#presets">Presets</a> ·
-    <a href="#all-options">All Options</a> ·
-    <a href="#development">Development</a>
-  </p>
+# UnTwitch Experience
+
+**A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.**
+
+[![CI](https://github.com/lucasvhol/untwitch-experience/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucasvhol/untwitch-experience/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/github/package-json/v/lucasvhol/untwitch-experience?label=version&color=9147ff)](package.json)
+[![License](https://img.shields.io/github/license/lucasvhol/untwitch-experience?color=9147ff)](LICENSE)
+[![Userscript](https://img.shields.io/badge/userscript-install-9147ff)](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js)
+
+[Install](#install) · [Features](#features) · [Settings](#settings) · [Keyboard shortcuts](#keyboard-shortcuts) · [Compatibility](#compatibility) · [Known limitations](#known-limitations) · [FAQ](#faq) · [Development](#development)
+
 </div>
 
 ---
@@ -26,14 +23,19 @@ front page, recommended channels and upsells) and adds a short, curated set of t
 [FrankerFaceZ](https://github.com/FrankerFaceZ/FrankerFaceZ) for: theatre mode by default, chat width and text size, auto-claiming
 the channel points bonus, volume by mouse wheel, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
 
-- **Compact, quick menu.** A small popover opens on the 20 everyday options as labeled switches: on means hidden in the **Hide** groups, whose titles count what is hidden. **Promotions** sets Prime, Bits and Turbo together. **All settings** has every option; Esc steps back. Every switch applies instantly, no Save button.
-- **No flash.** CSS is injected at `document_start`, before Twitch paints.
-- **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
-- **Yours per channel.** Give a channel its own chat width, theatre mode or hidden parts, and block categories, channels or tags.
-- **English and Portuguese menu**, following Twitch's own language by default.
-- **One source, two builds.** The same code ships as a Firefox add-on and as a userscript.
-
 ## Install
+
+### Userscript
+
+1. Install a userscript manager: [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
+2. On Chrome or Edge, turn on **Allow user scripts** for the manager in `chrome://extensions` → **Details**.
+3. Open this link and confirm:
+
+   **[Install UnTwitch Experience](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js)**
+
+4. Open [Twitch](https://www.twitch.tv/) and press <kbd>Alt</kbd>+<kbd>U</kbd>, or click the UnTwitch icon in the top bar or the bottom left corner.
+
+Your manager checks this repository for updates on its own.
 
 ### Firefox add-on
 
@@ -47,13 +49,20 @@ To get a signed `.xpi` for permanent install, run `npm run package:ext` and subm
 (listed, or "on your own" for self-distribution). The add-on asks for `storage` and access to `www.twitch.tv` only,
 and declares no data collection.
 
-### Userscript
+## Features
 
-1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js) and click **Install**.
-3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the UnTwitch icon on the page, or your manager's menu → **Settings**.
+- **Compact, quick menu.** A small popover opens on the 20 everyday options as labeled switches: on means hidden in the **Hide** groups, whose titles count what is hidden. **Promotions** sets Prime, Bits and Turbo together. **All settings** has every option; Esc steps back. Every switch applies instantly, no Save button.
+- **No flash.** CSS is injected at `document_start`, before Twitch paints.
+- **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
+- **Yours per channel.** Give a channel its own chat width, theatre mode or hidden parts, and block categories, channels or tags.
+- **English and Portuguese menu**, following Twitch's own language by default.
+- **One source, two builds.** The same code ships as a Firefox add-on and as a userscript.
 
-## Presets
+## Settings
+
+Press <kbd>Alt</kbd>+<kbd>U</kbd> or click the UnTwitch icon. Every change applies at once.
+
+### Presets
 
 | | Twitch default | Balanced | Focus |
 | :--- | :---: | :---: | :---: |
@@ -67,11 +76,11 @@ Presets never change your **behaviors** (redirect, autoplay, theatre, mature-gat
 **channel settings**, **chat sizing**, **look** (minimal top bar, font, avatars, animations, custom CSS), whole-sidebar / chat-message
 hiding, or menu settings. Applying a preset, resetting or importing can be undone from the bar at the bottom of the menu.
 
-## All Options
+### All options
 
 Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 
-### Home & browse
+#### Home & browse
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Hide the whole front page** | Off | Hides everything on `twitch.tv/`, leaving links to Following, Browse and Search |
@@ -86,19 +95,19 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide the Browse tab** | Off | Removes Browse from the top bar |
 | **Hide viewer counts** | Off | Sidebar, stream and category cards, and channel pages; past videos keep their length and date |
 
-### Following page
+#### Following page
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Stories** | Off | The Stories row at the top |
 | **Following page recommendations** | Off | The recommended row between your channels |
 | **Continue watching** | Off | Past broadcasts you started |
 
-### Block
+#### Block
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Categories, channels, tags** `JS` | Empty | Hides matching cards in Browse, categories and the front page. Case, accents and dashes don't matter. Use the names as Twitch shows them |
 
-### Sidebar
+#### Sidebar
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Hide the whole sidebar** | Off | Removes the left navigation and reclaims its width |
@@ -108,7 +117,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide the "For you" title** | Off | The sidebar heading; the collapse arrow stays |
 | **Auto-expand followed channels** `JS` | Off | Opens "Show More" until every live channel is listed |
 
-### Top bar
+#### Top bar
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Minimal top bar** | Off | The bar slides away and comes back when you hover the top edge |
@@ -118,7 +127,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide notifications inbox** | Off | The inbox / notifications button |
 | **Hide Turbo offers** | Off | Turbo discounts and the Turbo or "Get Ad-Free" button |
 
-### Channel & player
+#### Channel & player
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Theatre mode by default** `JS` | Off | Once per visit to a channel or past broadcast; if you leave theatre mode it stays off until you come back |
@@ -132,7 +141,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide sale banners** | Off | Gift sub sales and leaderboards above chat and on channel pages |
 | **Hide celebration effects** | Off | Full-screen celebration overlays and seasonal banners |
 
-### Chat
+#### Chat
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Hide chat messages** | Off | Messages are hidden, the input stays so you can still talk |
@@ -142,11 +151,11 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Chat width** | Default | Slider from `240px` to `800px`, including theatre mode |
 | **Chat text size** | Default | Small, Large or Huge |
 
-### One channel
+#### One channel
 On a channel page, **All settings → Channels** gives that channel its own theatre mode, bonus claim, chat width, chat text size, and
 hidden chat messages, highlight banners, extensions or panels.
 
-### Look & menu
+#### Look & menu
 | Option | Default | What it does |
 | :--- | :---: | :--- |
 | **Font** | Default | Twitch's font, your **System** UI font, or **Arial** |
@@ -160,34 +169,70 @@ hidden chat messages, highlight banners, extensions or panels.
 | **Menu language** | Auto | English or Português |
 | **Export / Import settings** | | JSON backup; importing can be undone |
 
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| <kbd>Alt</kbd>+<kbd>U</kbd> | Open or close the menu. Can be changed in **Look & menu** |
+| <kbd>Esc</kbd> | Go back one level in the menu |
+
+## Compatibility
+
+| Platform | Support |
+| :--- | :--- |
+| Chrome with a userscript manager | Tested |
+| Edge, Brave and other Chromium browsers | Not tested, should work like Chrome |
+| Firefox 140 or later, add-on or userscript | Not fully tested |
+| Firefox for Android 142 or later, add-on | Not tested |
+| Mobile site (`m.twitch.tv`) | Not supported |
+
+## Known limitations
+
+- **Twitch changes often.** When it renames part of the page, the option that uses it stops working until its selector is updated.
+- **Not confirmed on live Twitch yet:** skipping the mature content warning and not following raids.
+- **Blocks match names as Twitch shows them**, so use the category or tag name in the language of your Twitch.
+
 ## FAQ
 
 <details>
-<summary><strong>How are front-page rows hidden in every language?</strong></summary>
+<summary><b>How are front-page rows hidden in every language?</b></summary>
 
 Row titles are translated ("Canais ao vivo que achamos que você vai gostar"), so UnTwitch never reads them. Each row is
 classified by what its thumbnails link to: channels (recommended live), `/videos/` (continue watching), categories, or clips.
+
 </details>
 
 <details>
-<summary><strong>An option stopped working after a Twitch update.</strong></summary>
+<summary><b>An option stopped working after a Twitch update.</b></summary>
 
 Twitch renames classes now and then. Selectors live in `src/layout.js` (hiding) and `TF.SEL` in `src/features.js` (clicks),
 so most fixes are one line. Open an issue with the option name and what you see.
+
 </details>
 
 <details>
-<summary><strong>Does it collide with FrankerFaceZ or BetterTTV?</strong></summary>
+<summary><b>Does it collide with FrankerFaceZ or BetterTTV?</b></summary>
 
 They can run side by side. If both hide or resize the same thing (for example chat width), pick one place to set it.
+
 </details>
 
 ## Development
 
-`scripts/build.py` concatenates `src/` into `dist/untwitch.user.js` and `dist/extension/`. Edit `src/`, never `dist/`: the build
-overwrites it. Built files are committed so both can be installed straight from GitHub; CI fails if they are stale.
+`scripts/build.py` joins the files in `src/` into `dist/`. Edit `src/`, never `dist/`: the build overwrites it. The built files are committed so they can be installed straight from GitHub, and CI fails when they are out of date.
 
-| File | Responsibility |
+```bash
+npm install
+python scripts/build.py          # rebuild dist/
+python scripts/build.py --check  # verify built files are current (CI)
+npm test                 # node:test + jsdom
+npm run lint:ext         # Mozilla's add-on linter (web-ext lint)
+npm run package:ext      # zip for AMO in web-ext-artifacts/
+```
+
+### Project structure
+
+| Path | Purpose |
 | :--- | :--- |
 | `src/modules.json` | Module list and order, shared by the build and the tests; add new files here |
 | `src/header.js` | Userscript metadata block |
@@ -199,15 +244,6 @@ overwrites it. Built files are committed so both can be installed straight from 
 | `src/settings-panel.js` | Shadow DOM settings popover (quick switches → All settings → category), search, on-page menu buttons, toolbar message |
 | `src/main.js` | Entry point |
 | `src/extension/background.js` | Toolbar button: toggles the menu in the Twitch tab, or opens Twitch |
-
-```bash
-npm install
-python scripts/build.py          # rebuild dist/
-python scripts/build.py --check  # verify built files are current (CI)
-npm test                 # node:test + jsdom
-npm run lint:ext         # Mozilla's add-on linter (web-ext lint)
-npm run package:ext      # zip for AMO in web-ext-artifacts/
-```
 
 ### Adding an option
 
@@ -225,4 +261,4 @@ no FrankerFaceZ code is bundled. Architecture shared with [UnYouTube Experience]
 
 ## License
 
-[MIT](LICENSE) © lucasvhol
+[MIT](LICENSE) © 2026 lucasvhol
