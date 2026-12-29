@@ -51,8 +51,6 @@ and declares no data collection.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js) and click **Install**.
-   While this repository is private, that link (and automatic updates) only works signed in to GitHub: open the file on GitHub and
-   paste its contents into a new script instead.
 3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the UnTwitch icon on the page, or your manager's menu → **Settings**.
 
 ## Presets
