@@ -29,14 +29,21 @@ test('schema covers every setting exactly once, and select options match enums',
   for (const s of TF.schemaSections()) assert.ok(TF.ICONS[s.icon], `icon for ${s.section}`);
 });
 
-test('quick view lists every Hide option plus quick fields, grouped', () => {
+test('quick view: Hide groups first, Behavior last, 16 to 20 known options without duplicates', () => {
   const { TF } = loadTF();
   const groups = TF.quickGroups();
-  assert.deepEqual(plain(groups.map((g) => g.heading)), ['Home and browse', 'Following page', 'Sidebar and top bar', 'Channel and player', 'Chat', 'Behavior']);
-  const keys = groups.flatMap((g) => g.fields.map((f) => f.key));
-  for (const f of TF.schemaSections().find((s) => s.section === 'Hide').fields) assert.ok(keys.includes(f.key), f.key);
-  for (const k of ['stopHomeAutoplay', 'autoTheatre', 'autoClaimBonus']) assert.ok(keys.includes(k), k);
-  for (const g of groups) for (const f of g.fields) assert.ok(f.short && f.short.length <= 18, `${f.key} has a short pill label`);
+  assert.deepEqual(plain(groups.map((g) => g.heading)),
+    ['Hide in home and browse', 'Hide in sidebar and top bar', 'Hide in channel, player and chat', 'Behavior']);
+  for (const g of groups) {
+    assert.equal(g.hides, g.heading.startsWith('Hide'));
+    for (const k of g.items.flatMap((i) => i.keys)) {
+      assert.equal(typeof TF.DEFAULTS[k], 'boolean', k);
+      assert.equal(k.startsWith('hide'), g.hides, `${k} is in the right kind of group`);
+    }
+  }
+  const items = groups.flatMap((g) => g.items);
+  assert.ok(items.length >= 16 && items.length <= 20, `${items.length} options`);
+  const keys = items.flatMap((i) => i.keys);
   assert.equal(new Set(keys).size, keys.length, 'no duplicates');
 });
 
@@ -46,25 +53,61 @@ test('opens on the quick toggles in a shadow root, search focused', () => {
   assert.equal($('[role="dialog"]').getAttribute('aria-labelledby'), 'untw-title');
   assert.equal(TF.panel.view, 'quick');
   assert.equal($('#untw-title').textContent, 'UnTwitch');
-  assert.equal($$('main .pill').length, TF.quickGroups().reduce((n, g) => n + g.fields.length, 0));
+  assert.equal($$('main .switch').length, TF.quickGroups().reduce((n, g) => n + g.items.length, 0));
   assert.equal($('[data-action="back"]'), null, 'no back button on the first level');
   assert.ok(!$('header').textContent.includes('null'));
   assert.equal(TF.panel.root.activeElement, $('.search'));
 });
 
-test('quick pills toggle instantly, persist and keep focus', () => {
-  const { TF, $, window } = openPanel();
-  const pill = () => $('.pill[data-key="hideChatMessages"]');
-  assert.equal(pill().textContent, 'Messages');
-  assert.match(pill().title, /Chat messages/);
-  pill().focus();
-  pill().click();
+test('quick switches toggle instantly, persist and keep focus', () => {
+  const { TF, $, key, window } = openPanel();
+  const input = () => $('.toggle[data-key="hideChatMessages"] input');
+  assert.equal(input().getAttribute('role'), 'switch');
+  assert.equal($('label[for="untw-hideChatMessages"]').textContent, 'Chat messages');
+  input().focus();
+  input().click();
   assert.equal(TF.settings.hideChatMessages, true);
   assert.equal(JSON.parse(window.localStorage.getItem('untwitch.settings')).hideChatMessages, true);
-  assert.equal(pill().getAttribute('aria-checked'), 'true', 're-rendered with new value');
-  assert.equal(TF.panel.root.activeElement, pill(), 'focus kept after re-render');
-  pill().click();
-  assert.equal(TF.settings.hideChatMessages, false);
+  assert.equal(input().checked, true, 're-rendered with new value');
+  assert.equal(TF.panel.root.activeElement, input(), 'focus kept after re-render');
+  key(input(), 'Enter');
+  assert.equal(TF.settings.hideChatMessages, false, 'Enter works too');
+  assert.equal(TF.panel.root.activeElement, input());
+});
+
+test('Promotions sets Prime, Bits and Turbo together and is mixed when they differ', () => {
+  const { TF, $, go } = openPanel();
+  const input = () => $('.toggle[data-key="promotions"] input');
+  const values = () => ['hidePrimeLoot', 'hideBits', 'hideTurboPromo'].map((k) => TF.settings[k]);
+  assert.deepEqual(values(), [true, false, false], 'defaults are unchanged');
+  assert.equal(input().indeterminate, true);
+  assert.equal(input().getAttribute('role'), null, 'the switch role has no mixed state');
+  input().focus();
+  input().click();
+  assert.deepEqual(values(), [true, true, true]);
+  assert.deepEqual([input().checked, input().indeterminate], [true, false]);
+  assert.equal(TF.panel.root.activeElement, input());
+  input().click();
+  assert.deepEqual(values(), [false, false, false]);
+  assert.deepEqual([input().checked, input().indeterminate], [false, false]);
+  assert.ok(!Object.hasOwn(TF.settings, 'promotions'), 'not a setting of its own');
+  go('Hide');
+  $('[data-key="hideBits"] input').click();
+  assert.deepEqual(values(), [false, true, false], 'individual switches still work');
+});
+
+test('Hide group titles count what is hidden, live, and show nothing at zero', () => {
+  const { TF, $, $$ } = openPanel({ stored: { hideRecommendedChannels: false, hideStories: false, hidePrimeLoot: false } });
+  const counts = () => $$('.group h2').map((h) => (h.querySelector('.count') || { textContent: '' }).textContent);
+  assert.equal(TF.settings.stopHomeAutoplay, true);
+  assert.deepEqual(counts(), ['', '', '', ''], 'Behavior never counts');
+  $('[data-key="hideStories"] input').click();
+  assert.deepEqual(counts(), ['', '1 hidden', '', '']);
+  TF.saveSettings({ hideBits: true, hideHomeClips: true, hideViewerCounts: true });
+  assert.deepEqual(counts(), ['2 hidden', '2 hidden', '', ''], 'a mixed Promotions counts as one');
+  assert.equal($$('.group h2')[0].textContent, 'Hide in home and browse 2 hidden');
+  TF.saveSettings({ language: 'pt', hideHomeClips: false });
+  assert.deepEqual(counts(), ['1 oculto', '2 ocultos', '', '']);
 });
 
 test('All settings shows categories; a category opens its options; back returns', () => {
@@ -113,12 +156,15 @@ test('search finds settings from any level; Escape clears, then goes back, then 
   assert.ok(!TF.panel.isOpen());
 });
 
-test('search also covers short labels and group names', () => {
-  const { $$, search } = openPanel();
-  search('live recs');
-  assert.deepEqual($$('main .row').map((r) => r.dataset.key), ['hideHomeLiveRecs']);
-  search('following page');
-  assert.ok($$('main .row').length >= 3);
+test('search finds every option by label, and by its earlier names', () => {
+  const { TF, $$, search } = openPanel();
+  const found = (q) => { search(q); return $$('main .row').map((r) => r.dataset.key); };
+  for (const f of TF.SETTINGS_SCHEMA.filter((x) => x.key)) {
+    for (const name of [f.label, ...(f.alias || [])]) assert.ok(found(name).includes(f.key), `${f.key}: ${name}`);
+  }
+  assert.deepEqual(found('live recs'), ['hideHomeLiveRecs']);
+  assert.deepEqual(found('promotions'), ['hidePrimeLoot', 'hideBits', 'hideTurboPromo']);
+  assert.ok(found('following page').length >= 3);
 });
 
 test('keys inside the panel do not reach Twitch hotkeys', () => {
@@ -131,7 +177,7 @@ test('keys inside the panel do not reach Twitch hotkeys', () => {
 
 test('outside clicks close; clicks inside do not', () => {
   const { TF, $, window } = openPanel();
-  $('main .pill').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
+  $('main .switch').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
   assert.ok(TF.panel.isOpen());
   window.document.getElementById('page').dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
   assert.ok(!TF.panel.isOpen());
@@ -228,8 +274,9 @@ test('the gear closes a menu opened with the shortcut; holding the shortcut does
 
 test('every menu text has a Portuguese translation, and the menu switches language live', () => {
   const { TF, $, go } = openPanel();
-  const texts = TF.SETTINGS_SCHEMA.flatMap((f) => [f.section, f.heading, f.label, f.short, f.desc, ...(f.options || []).map(([, t]) => t)]);
+  const texts = TF.SETTINGS_SCHEMA.flatMap((f) => [f.section, f.heading, f.label, f.desc, ...(f.alias || []), ...(f.options || []).map(([, t]) => t)]);
   for (const p of Object.values(TF.PRESETS)) texts.push(p.label, p.desc);
+  for (const g of TF.quickGroups()) texts.push(g.heading, ...g.items.flatMap((i) => [i.label, i.hint]));
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'settings-panel.js'), 'utf8');
   for (const [, t] of src.matchAll(/TF\.t\('([^']+)'\)/g)) texts.push(t.replace('\\u2026', '\u2026'));
   assert.deepEqual([...new Set(texts.filter((t) => t && !Object.hasOwn(TF.PT, t)))], []);
