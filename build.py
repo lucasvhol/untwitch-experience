@@ -22,7 +22,7 @@ ASSETS = ROOT / "assets"
 USERSCRIPT = ROOT / "untwitch.user.js"
 EXT = ROOT / "extension"
 # Order matters: later modules use helpers defined by earlier ones.
-MODULES = ("core.js", "layout.js", "features.js", "presets.js", "settings-panel.js", "main.js")
+MODULES = ("core.js", "layout.js", "features.js", "presets.js", "i18n.js", "settings-panel.js", "main.js")
 EXT_ICON_SIZES = (16, 32, 48, 96, 128)
 MATCHES = ["https://www.twitch.tv/*"]
 GECKO_ID = "untwitch@lucasvhol.github.io"

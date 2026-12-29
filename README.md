@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="./assets/icon.png" alt="UnTwitch Experience" width="112" />
+  <img src="./assets/icon-256.png" alt="UnTwitch Experience" width="112" />
   <h1>UnTwitch Experience</h1>
   <p><strong>A calmer Twitch: hide recommendations, upsells and clutter, plus a few practical player and chat tweaks.</strong></p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-0.5.0-9147ff?style=flat-square" alt="Version 0.5.0" />
+    <img src="https://img.shields.io/badge/version-0.6.0-9147ff?style=flat-square" alt="Version 0.6.0" />
     <img src="https://img.shields.io/badge/license-MIT-3b82f6?style=flat-square" alt="MIT License" />
-    <img src="https://img.shields.io/badge/40_options_%2B_3_presets-2ea44f?style=flat-square" alt="40 options and 3 presets" />
+    <img src="https://img.shields.io/badge/54_options_%2B_3_presets-2ea44f?style=flat-square" alt="54 options and 3 presets" />
     <img src="https://img.shields.io/badge/Firefox_add--on_%7C_userscript-ready-ff7139?style=flat-square" alt="Firefox add-on and userscript" />
   </p>
 
@@ -24,11 +24,13 @@ UnTwitch is the Twitch sibling of [UnYouTube Experience](https://github.com/luca
 [Remove Twitch Recommendations](https://addons.mozilla.org/en-US/firefox/addon/remove-twitch-recommendations/) stops (hide the
 front page, recommended channels and upsells) and adds a short, curated set of the tweaks people install
 [FrankerFaceZ](https://github.com/FrankerFaceZ/FrankerFaceZ) for: theatre mode by default, chat width and text size, auto-claiming
-the channel points bonus, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
+the channel points bonus, volume by mouse wheel, a minimal top bar. No emote system, no chat rewrite, no account, no tracking.
 
 - **Compact, quick menu.** A small popover opens on every Hide option and the main behaviors as one-click pills (highlighted = on; hover for details). **All settings** lists the categories; Esc steps back. Every switch applies instantly, no Save button.
 - **No flash.** CSS is injected at `document_start`, before Twitch paints.
 - **Native player and chat.** Nothing is replaced, only hidden, resized or clicked for you.
+- **Yours per channel.** Give a channel its own chat width, theatre mode or hidden parts, and block categories, channels or tags.
+- **English and Portuguese menu**, following Twitch's own language by default.
 - **One source, two builds.** The same code ships as a Firefox add-on and as a userscript.
 
 ## Install
@@ -49,6 +51,8 @@ and declares no data collection.
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js) and click **Install**.
+   While this repository is private, that link (and automatic updates) only works signed in to GitHub: open the file on GitHub and
+   paste its contents into a new script instead.
 3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the top-bar gear, or your manager's menu → **Settings**.
 
 ## Presets
@@ -56,12 +60,14 @@ and declares no data collection.
 | | Twitch default | Balanced | Focus |
 | :--- | :---: | :---: | :---: |
 | Recommended channels, Stories, Prime loot | Shown | Hidden | Hidden |
-| Bits buttons, leaderboards, gift buttons, celebrations, pinned Hype Chat | Shown | Hidden | Hidden |
-| Front page, Browse tab, viewer counts, offline follows | Shown | Shown | Hidden |
+| Bits buttons, leaderboards, gift buttons, celebrations, pinned Hype Chat, Turbo offers, sale banners | Shown | Hidden | Hidden |
+| Front-page carousel, recommendations and clips; Following page Stories and recommendations | Shown | Hidden | Hidden |
+| Rest of the front page, Browse tab, viewer counts, offline follows | Shown | Shown | Hidden |
 | Extension overlays, channel panels, highlight banners | Shown | Shown | Hidden |
 
-Presets never change your **behaviors** (redirect, autoplay, theatre, mature-gate skip, auto-claim), **chat sizing**,
-**look** (font, square avatars, animations), whole-sidebar / chat-message hiding, or menu settings.
+Presets never change your **behaviors** (redirect, autoplay, theatre, mature-gate skip, auto-claim, raids, wheel volume), **blocks**,
+**channel settings**, **chat sizing**, **look** (minimal top bar, font, avatars, animations, custom CSS), whole-sidebar / chat-message
+hiding, or menu settings. Applying a preset, resetting or importing can be undone from the bar at the bottom of the menu.
 
 ## All Options
 
@@ -78,9 +84,21 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Clip rows** | Off | Clip shelves on the front page |
 | **Opening twitch.tv goes to** `JS` | Front page | Redirects the bare front page to **Following** or **Browse** |
 | **Sort categories by** `JS` | Twitch | Opens categories and Browse › Live channels sorted by **For you**, **Most viewers**, **Fewest viewers** or **Newest** (like FrankerFaceZ's Force Default Sorting). Picking another order in Twitch's menu still works |
-| **Stop front-page autoplay** `JS` | **On** | Pauses and mutes the featured stream (the mini player you kept is untouched) |
+| **Stop front-page autoplay** `JS` | **On** | Featured streams play only when you press play (the mini player you kept is untouched) |
 | **Hide the Browse tab** | Off | Removes Browse from the top bar |
-| **Hide viewer counts** | Off | Sidebar, stream cards and channel pages |
+| **Hide viewer counts** | Off | Sidebar, stream and category cards, and channel pages; past videos keep their length and date |
+
+### Following page
+| Option | Default | What it does |
+| :--- | :---: | :--- |
+| **Stories** | Off | The Stories row at the top |
+| **Recommended channels** | Off | The recommended row between your channels |
+| **Continue watching** | Off | Past broadcasts you started |
+
+### Block
+| Option | Default | What it does |
+| :--- | :---: | :--- |
+| **Categories, channels, tags** `JS` | Empty | Hides matching cards in Browse, categories and the front page. Case, accents and dashes don't matter. Use the names as Twitch shows them |
 
 ### Sidebar
 | Option | Default | What it does |
@@ -90,6 +108,7 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide Stories** | **On** | The Stories row in the sidebar |
 | **Hide offline followed channels** | Off | Only live follows are listed |
 | **Hide the "For you" title** | Off | The sidebar heading; the collapse arrow stays |
+| **Expand followed channels** `JS` | Off | Opens "Show More" until every live channel is listed |
 
 ### Top bar
 | Option | Default | What it does |
@@ -99,17 +118,20 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide Get Bits buttons** | Off | Top bar and the bits button in the chat box |
 | **Hide whispers** | Off | Whisper threads and the whisper button |
 | **Hide notifications inbox** | Off | The inbox / notifications button |
-| **Hide Turbo offers** | Off | Turbo discount banners and the Turbo button |
+| **Hide Turbo offers** | Off | Turbo discounts and the Turbo or "Get Ad-Free" button |
 
 ### Channel & player
 | Option | Default | What it does |
 | :--- | :---: | :--- |
-| **Theatre mode by default** `JS` | Off | Once per channel visit; if you leave theatre mode it stays off on that channel |
+| **Theatre mode by default** `JS` | Off | Once per visit to a channel or past broadcast; if you leave theatre mode it stays off until you come back |
+| **Volume with the mouse wheel** `JS` | Off | Wheel, or Shift + wheel, over the player |
+| **Don't follow raids** `JS` | Off | Returns to the channel you were watching when it raids another one |
 | **Skip the mature content warning** `JS` | Off | Clicks "Start Watching" on the content classification gate |
 | **Hide extension overlays** | Off | Extension panels and overlays drawn over the player |
 | **Hide About and channel panels** | Off | Everything under the stream info on a channel page |
 | **Hide gift and cheer leaderboards** | Off | Leaderboards and pinned cheers above chat |
 | **Hide gift sub buttons** | Off | Gift buttons in the channel header |
+| **Hide sale banners** | Off | Gift sub sales and leaderboards above chat and on channel pages |
 | **Hide celebration effects** | Off | Full-screen celebration overlays and seasonal banners |
 
 ### Chat
@@ -119,8 +141,12 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Hide highlight banners** | Off | Hype trains, polls, predictions and drops stacked above chat |
 | **Hide pinned Hype Chats and recent events** | Off | Paid pinned messages and the "last events" strip |
 | **Auto-claim channel points bonus** `JS` | Off | Clicks the bonus chest when it appears (checked every 5 s) |
-| **Chat width** | Default | Narrow (`280px`), Wide (`420px`) or Wider (`520px`), including theatre mode |
+| **Chat width** | Default | Slider from `240px` to `800px`, including theatre mode |
 | **Chat text size** | Default | Small, Large or Huge |
+
+### One channel
+On a channel page, **All settings → Channels** gives that channel its own theatre mode, bonus claim, chat width, chat text size, and
+hidden chat messages, highlight banners, extensions or panels.
 
 ### Look & menu
 | Option | Default | What it does |
@@ -128,8 +154,12 @@ Options marked `JS` use a small runtime behavior; the rest are pure CSS.
 | **Font** | Default | Twitch's font, your **System** UI font, or **Arial** |
 | **Square avatars** | Off | Square channel and user avatars |
 | **Reduce animations** | Off | Instant menus and page transitions (player untouched) |
+| **Custom CSS** | Empty | Your own styles, added after UnTwitch's. Only paste CSS you trust |
 | **Menu theme** | Auto | Auto follows Twitch's dark mode, or force Light / Dark |
-| **Gear button in the top bar** | **On** | <kbd>Alt</kbd>+<kbd>U</kbd> and the toolbar button always work |
+| **Gear button in the top bar** | **On** | The shortcut and the toolbar button always work |
+| **Keyboard shortcut** | <kbd>Alt</kbd>+<kbd>U</kbd> | Any Ctrl, Alt or Meta combination, or a function key |
+| **Menu language** | Auto | English or Português |
+| **Export / Import settings** | | JSON backup; importing can be undone |
 
 ## FAQ
 
@@ -162,8 +192,9 @@ installed straight from GitHub; CI fails if they are stale.
 | :--- | :--- |
 | `src/core.js` | Defaults, enums, normalization, storage (GM / `browser.storage.local` with a sync `localStorage` cache), DOM builder, route detection |
 | `src/layout.js` | Pure CSS rule builders injected at `document_start` |
-| `src/features.js` | Redirects, front-page placeholder and autoplay stop, theatre mode, mature gate, bonus claim |
-| `src/presets.js` | Declutter presets and kept-setting merge logic |
+| `src/features.js` | Redirects, autoplay stop, theatre mode, raids, wheel volume, clicks, and tagging of rows and blocked cards |
+| `src/presets.js` | Declutter presets, kept-setting merge logic, settings backups |
+| `src/i18n.js` | Menu language and Portuguese texts |
 | `src/settings-panel.js` | Shadow DOM settings popover (quick toggles → All settings → category), search, top-bar gear, toolbar message |
 | `src/main.js` | Entry point |
 | `src/extension/background.js` | Toolbar button: toggles the menu in the Twitch tab, or opens Twitch |
@@ -181,7 +212,8 @@ npm run package:ext      # zip for AMO in web-ext-artifacts/
 
 1. Add its default to `TF.DEFAULTS` in `src/core.js` (and `TF.ENUMS` for a choice).
 2. Add CSS to `TF.LAYOUT_RULES` / `TF.LAYOUT_VALUE_RULES` in `src/layout.js`, or behavior to `src/features.js`.
-3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (a Hide option shows in the quick view automatically; mark others `quick: true` to add them there).
+3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (a Hide option shows in the quick view automatically; mark others `quick: true` to add them there), and its Portuguese text to `src/i18n.js`.
+   If presets should leave it alone, list it in `TF.PRESET_KEEP`.
 4. `python build.py && npm test`; the tests check that defaults, schema, enums and presets stay in sync.
 
 ## Credits

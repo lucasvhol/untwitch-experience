@@ -32,6 +32,14 @@ test('theatre mode applies once per channel and a manual exit sticks', () => {
   TF.checkNavigation();
   TF.features.applyTheatre();
   assert.equal(clicks, 2, 'applies again on the next channel');
+  const visit = (path) => { window.history.pushState({}, '', path); TF.checkNavigation(); TF.features.onRoute(); TF.features.applyTheatre(); };
+  doc.querySelector('.video-player').classList.remove('video-player--theatre');
+  visit('/directory');
+  visit('/otherstreamer');
+  assert.equal(clicks, 3, 'and on a new visit to the same channel');
+  doc.querySelector('.video-player').classList.remove('video-player--theatre');
+  visit('/videos/123');
+  assert.equal(clicks, 4, 'and on a past broadcast');
 });
 
 test('theatre waits for the player and skips when already active', () => {
@@ -76,7 +84,13 @@ test('front-page autoplay is paused, but the persistent mini player is left alon
   }
   TF.features.stopHomeAutoplay();
   assert.deepEqual(paused, ['a']);
-  assert.equal(window.document.getElementById('a').muted, true);
+  TF.features.watchAutoplay();
+  const start = () => window.document.getElementById('a').dispatchEvent(new window.Event('play'));
+  start(); // the carousel moved on by itself, any time later
+  assert.deepEqual(paused, ['a', 'a']);
+  TF.features.playerUsedAt = window.performance.now();
+  start();
+  assert.deepEqual(paused, ['a', 'a'], 'pressing play yourself works');
 });
 
 test('home note appears only with the front page hidden, on the front page', () => {
@@ -153,12 +167,15 @@ test('markTopNav tags the Turbo promo by its brand name and leaves other buttons
   const html = `<!doctype html><html><body><nav><div class="top-nav__menu"><div></div><div class="right">
     <button id="inbox" aria-label="Abrir notificações"></button>
     <button id="promo"><span>Ganhe 40% de desconto para o Turbo · Termina em 2d 14h</span></button>
-    <a id="link" href="/turbo"></a><button id="untw-gear">Turbo</button></div></div></nav></body></html>`;
+    <button id="adfree"><svg></svg>Sem anúncios</button><button id="named" data-a-target="login-button">Entrar</button>
+    <div role="dialog"><button id="item">Sair</button></div><a id="link" href="/turbo"></a><button id="untw-gear">Turbo</button></div></div></nav></body></html>`;
   const { TF, window } = loadTF({ html, stored: { hideTurboPromo: true } });
   TF.features.markTopNav();
   const doc = window.document;
   assert.ok(doc.getElementById('promo').hasAttribute('data-untwitch-turbo'));
   assert.ok(doc.getElementById('link').hasAttribute('data-untwitch-turbo'));
+  assert.ok(doc.getElementById('adfree').hasAttribute('data-untwitch-turbo'), 'also without the brand name');
+  for (const id of ['named', 'item']) assert.ok(!doc.getElementById(id).hasAttribute('data-untwitch-turbo'), id);
   assert.ok(!doc.getElementById('inbox').hasAttribute('data-untwitch-turbo'));
   assert.ok(!doc.getElementById('untw-gear').hasAttribute('data-untwitch-turbo'));
   TF.applyLayout();
@@ -195,4 +212,108 @@ test('directory sort is forced only on sortable pages without a sort already', (
   assert.equal(TF.redirectFor('/directory', '', s), null);
   assert.equal(TF.redirectFor('/somestreamer', '', s), null);
   assert.equal(TF.redirectFor('/directory/category/valorant', '', TF.normalizeSettings({})), null);
+});
+
+test('Following page rows take the kind of the last header, without reading titles', () => {
+  // Captured from live twitch.tv (Dec 2026): a header row can be followed by separate content rows.
+  const html = `<!doctype html><html><body><main><div class="common-centered-column"><div>
+    <div id="stories"><h2 class="sr-only"></h2><div class="scrollable-area"></div></div><div></div>
+    <div class="skip-to-target"><div>
+      <div id="live"><h3 class="tw-title" data-a-target="live-channels-header"></h3></div>
+      <div id="rec"><h2 class="tw-title"></h2><article><h4></h4></article></div>
+      <div id="cw"><h3 class="tw-title" data-a-target="followed-videos-continue-watching-header"></h3></div><div id="cw2"></div>
+      <div id="vids"><h3 class="tw-title" data-a-target="followed-videos-header"></h3></div><div id="vids2"></div>
+    </div></div></div></div></main></body></html>`;
+  const { TF, window } = loadTF({ url: 'https://www.twitch.tv/directory/following', html, stored: { hideFollowingRecs: true, hideFollowingContinue: true } });
+  const rows = Object.fromEntries(TF.findFollowingRows(window.document).map(([el, kind]) => [el.id, kind]));
+  assert.deepEqual(rows, { live: 'other', rec: 'recommended', cw: 'continue', cw2: 'continue', vids: 'other', vids2: 'other' });
+  TF.features.markFollowingRows();
+  window.document.documentElement.dataset.untwitchRoute = 'following';
+  TF.applyLayout();
+  const shown = (id) => window.getComputedStyle(window.document.getElementById(id)).display !== 'none';
+  assert.deepEqual(['live', 'rec', 'cw', 'cw2', 'vids', 'vids2'].map(shown), [true, false, false, false, true, true]);
+});
+
+test('blocked categories, channels and tags hide the whole grid cell, and unblocking restores it', () => {
+  const card = (id, ch, tag) => `<div id="${id}"><div><article><a href="/${ch}"><img></a><a href="/${ch}/videos">x</a>
+    <a href="/directory/category/just-chatting">Just Chatting</a><button class="tw-tag">${tag}</button></article></div></div>`;
+  const html = `<!doctype html><html><body><main><div class="tw-tower">${card('a', 'one', 'English')}${card('b', 'two', 'Português')}
+    <div id="g"><div class="game-card"><h2>Pokémon GO</h2></div></div></div></main></body></html>`;
+  const { TF, window } = loadTF({ url: 'https://www.twitch.tv/directory', html });
+  const hidden = (patch) => {
+    TF.saveSettings({ blockedCategories: [], blockedChannels: [], blockedTags: [], ...patch });
+    TF.features.markBlocked();
+    return [...window.document.querySelectorAll('[data-untwitch-blocked]')].map((e) => e.id);
+  };
+  assert.deepEqual(hidden({ blockedChannels: ['One'] }), ['a']);
+  assert.deepEqual(hidden({ blockedTags: ['portugues'] }), ['b']);
+  assert.deepEqual(hidden({ blockedCategories: ['Just Chatting'] }), ['a', 'b']);
+  assert.deepEqual(hidden({ blockedCategories: ['pokemon go'] }), ['g']);
+  assert.deepEqual(hidden({}), []);
+});
+
+test('followed channels expand until an offline one shows', () => {
+  const html = `<!doctype html><html><body><div class="side-nav-section"><div class="followed-side-nav-header"></div>
+    <button data-a-target="side-nav-show-more-button"></button></div></body></html>`;
+  const { TF, window } = loadTF({ html });
+  const btn = window.document.querySelector('button');
+  let clicks = 0;
+  btn.addEventListener('click', () => { if (++clicks === 2) btn.before(TF.el('div', { class: 'side-nav-card__avatar--offline' })); });
+  assert.equal(TF.features.expandFollows(), true, 'off');
+  TF.saveSettings({ expandFollows: true });
+  for (let i = 0; i < 5; i++) TF.features.expandFollows();
+  assert.equal(clicks, 2);
+});
+
+test('raids go back to the channel; other visits do not', () => {
+  const { TF, window } = loadTF({ url: 'https://www.twitch.tv/one', stored: { blockRaids: true } });
+  let back = 0;
+  window.history.back = () => { back++; };
+  const visit = (url) => { window.history.pushState({}, '', url); TF.checkNavigation(); return TF.features.blockRaid(); };
+  TF.features.blockRaid();
+  assert.equal(visit('/two'), false);
+  assert.equal(visit('/three?referrer=raid'), true);
+  assert.equal(back, 1);
+  visit('/directory');
+  assert.equal(visit('/four?referrer=raid'), false, 'not coming from a channel');
+});
+
+test('the wheel moves the volume slider only over the player and in the chosen mode', () => {
+  const html = `<!doctype html><html><body><div class="video-player"><video></video>
+    <input type="range" min="0" max="1" step="0.01" value="0.5" data-a-target="player-volume-slider"></div><p></p></body></html>`;
+  const { TF, window } = loadTF({ html, stored: { wheelVolume: 'wheel' } });
+  const doc = window.document;
+  const slider = doc.querySelector('input');
+  slider.value = '0.5';
+  let inputs = 0;
+  slider.addEventListener('input', () => { inputs++; });
+  TF.features.syncWheel();
+  const wheel = (sel, init) => {
+    const e = new window.WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+    doc.querySelector(sel).dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  assert.equal(wheel('video', { deltaY: -100 }), true);
+  assert.equal(slider.value, '0.55');
+  assert.equal(wheel('p', { deltaY: -100 }), false);
+  assert.equal(wheel('video', { deltaY: -100, ctrlKey: true }), false, 'browser zoom');
+  TF.saveSettings({ wheelVolume: 'shift' });
+  assert.equal(wheel('video', { deltaY: 100 }), false);
+  assert.equal(wheel('video', { deltaX: 100, shiftKey: true }), true);
+  assert.equal(Number(slider.value), 0.5);
+  TF.saveSettings({ wheelVolume: 'off' });
+  TF.features.syncWheel();
+  assert.equal(TF.features.wheelHandler, null);
+  assert.equal(inputs, 2);
+});
+
+test('once Twitch runs, redirects go through its router instead of reloading', () => {
+  const { TF, window } = loadTF({ url: 'https://www.twitch.tv/one', stored: { homeRedirect: 'following' } });
+  let pops = 0;
+  window.addEventListener('popstate', () => { pops++; });
+  window.history.pushState({}, '', '/');
+  TF.checkNavigation();
+  assert.equal(TF.features.redirect(), true);
+  assert.equal(window.location.pathname, '/directory/following');
+  assert.equal(pops, 1);
 });

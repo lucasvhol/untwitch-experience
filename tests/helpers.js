@@ -7,7 +7,7 @@ const { JSDOM } = require('jsdom');
 const open = [];
 after(() => { for (const w of open) w.close(); });
 
-const MODULES = ['core.js', 'layout.js', 'features.js', 'presets.js', 'settings-panel.js', 'main.js'];
+const MODULES = ['core.js', 'layout.js', 'features.js', 'presets.js', 'i18n.js', 'settings-panel.js', 'main.js'];
 
 /** Load all src modules into a fresh jsdom window with TF.TEST=true (main() not run). */
 function loadTF({ url = 'https://www.twitch.tv/', html = '<!doctype html><html><head></head><body></body></html>', stored, platform = 'userscript', setup } = {}) {

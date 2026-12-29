@@ -34,8 +34,15 @@ TF.LAYOUT_RULES = {
     '.side-nav-card__live-status span',
     '[data-a-target="animated-channel-viewers-count"]',
     '[data-a-target="channel-viewers-count"]',
-    '.tw-media-card-stat',
+    // Past broadcasts and clips use the same element for their length and date, which stay.
+    '.tw-media-card-stat:not(a[href*="/videos/"] *):not(a[href*="/clip/"] *):not(a[href*="clips.twitch.tv"] *)',
+    '.game-card p.game-card__ellipsis:not(.game-card__ellipsis--title)',
+    '.front-page-carousel .carousel-metadata p:nth-child(3):last-child',
   ),
+  // Following page: rows are tagged by TF.features.markFollowingRows; Stories sit next to the main content.
+  hideFollowingStories: TF.hide(TF.onRoute('following', '.common-centered-column div:has(~ .skip-to-target):has(> .scrollable-area)')),
+  hideFollowingRecs: TF.hide(TF.onRoute('following', '[data-untwitch-follow="recommended"]')),
+  hideFollowingContinue: TF.hide(TF.onRoute('following', '[data-untwitch-follow="continue"]')),
   // Sidebar
   hideSideNav: `${TF.hide('.side-nav', '#sideNav', '#side-nav')}
     .side-nav--hover-exp ~ .twilight-main { margin-left: 0 !important; }`,
@@ -95,6 +102,11 @@ TF.LAYOUT_RULES = {
   ),
   hideGiftButtons: TF.hide('.channel-info-content button[data-a-target="gift-button"]', 'button[data-a-target="gift-button"]'),
   hideCelebrations: TF.hide('body .celebration__overlay', '.subtember-gradient'),
+  hideSaleBanners: TF.hide(
+    // The rotating strip above chat: arrows around a transition group.
+    '.chat-room__content > div:first-child:has(.tw-transition-group):not(:has([data-a-target="chat-input"])):not(.chat-list--default)',
+    '.channel-info-content div[class*="tw-root--theme"]:has([data-a-target*="callout-copy"])',
+  ),
   // Chat
   hideChatMessages: `${TF.hide('.chat-scrollable-area__message-container', '.chat-list--default .chat-list__lines')}
     .chat-room__content .chat-list--default::before, .chat-room__content .chat-list::before {
@@ -115,26 +127,33 @@ TF.LAYOUT_RULES = {
     }`,
 };
 
-TF.CHAT_WIDTHS = Object.freeze({ narrow: '28rem', wide: '42rem', wider: '52rem' });
 TF.CHAT_FONT_SIZES = Object.freeze({ small: '1.2rem', large: '1.6rem', huge: '2rem' });
 
 /** String settings -> CSS. Each returns '' at its default. */
 TF.LAYOUT_VALUE_RULES = {
   chatWidth: (v) => {
-    const w = TF.CHAT_WIDTHS[v];
-    if (!w) return '';
+    if (!v) return '';
+    // Twitch keeps the column at zero width, slides a 34rem panel in with a transform, and sizes the player and the page
+    // content around it. All of them have to follow the new width, or an empty strip stays next to the chat.
+    // Chat hidden by the viewer keeps Twitch's own layout: the --expanded and --with-chat classes are gone then.
     return `
-    body { --untwitch-chat-width: ${w}; }
+    body { --untwitch-chat-width: ${v / 10}rem; }
     .chat-shell__expanded { min-width: unset !important; }
-    .channel-root { width: unset !important; }
-    body .right-column:not(.right-column--collapsed):not(.right-column--below),
-    body .channel-page__right-column, body .video-watch-page__right-column, body .clips-watch-page__right-column,
-    body .right-column:not(.right-column--collapsed):not(.right-column--below) .channel-root__right-column {
-      width: var(--untwitch-chat-width) !important;
+    .right-column--beside .channel-root__right-column { width: var(--untwitch-chat-width) !important; }
+    .right-column--beside:not(.right-column--theatre) .channel-root__right-column--expanded {
+      transform: translateX(calc(-1 * var(--untwitch-chat-width))) translateZ(0) !important;
     }
-    body .persistent-player--theatre:not([style*="width: 100%"]):not([style*="width: 100vw"]),
-    body .channel-page__video-player--theatre-mode { width: calc(100% - var(--untwitch-chat-width)) !important; }
-    body .video-chat { flex-basis: var(--untwitch-chat-width); }
+    .channel-root__info--with-chat .channel-info-content, .channel-root__player--with-chat,
+    .channel-root--watch-chat + .persistent-player:not(.persistent-player--theatre) {
+      width: calc(100% - var(--untwitch-chat-width)) !important;
+    }
+    .channel-root--watch-chat .channel-root__info--with-chat {
+      margin-top: min(calc((100% - var(--untwitch-chat-width)) * .5625), calc(100vh - 16rem)) !important;
+    }
+    .right-column--theatre.right-column--beside:not(.right-column--collapsed) { width: var(--untwitch-chat-width) !important; }
+    .persistent-player--theatre:not([style*="width: 100%"]):not([style*="width: 100vw"]) {
+      width: calc(100% - var(--untwitch-chat-width)) !important;
+    }
     .reward-center__content { width: calc(var(--untwitch-chat-width) - 2rem) !important; }`;
   },
   chatFontSize: (v) => {
@@ -163,7 +182,13 @@ TF.buildLayoutCss = function buildLayoutCss(s) {
     const css = rule(s[key]);
     if (css) parts.push(`/* ${key} */${css}`);
   }
+  if (TF.hasBlocks(s)) parts.push(`/* blocked */\n    ${TF.hide('[data-untwitch-blocked]')}`);
   return parts.join('\n');
 };
 
-TF.applyLayout = () => TF.injectStyle('untwitch-layout', TF.buildLayoutCss(TF.settings));
+/** Apply the settings in effect here. `preview` overrides some of them without saving (chat width slider). */
+TF.applyLayout = function applyLayout(preview = {}) {
+  TF.injectStyle('untwitch-layout', TF.buildLayoutCss({ ...TF.effective(), ...preview }));
+  // Its own element, so a mistake in custom CSS can't break the built-in rules.
+  if (TF.settings.customCss || document.getElementById('untwitch-custom')) TF.injectStyle('untwitch-custom', TF.settings.customCss);
+};

@@ -5,11 +5,12 @@ const { loadTF, plain } = require('./helpers');
 
 test('normalizeSettings fills defaults, drops unknown keys and rejects bad values', () => {
   const { TF } = loadTF();
-  const s = TF.normalizeSettings({ bogus: 1, hideHomeFeed: 'yes', homeRedirect: 'following', chatWidth: 'giant' });
+  const s = TF.normalizeSettings({ bogus: 1, hideHomeFeed: 'yes', homeRedirect: 'following', chatWidth: 'giant', chatFontSize: 'giant' });
   assert.equal(s.bogus, undefined);
   assert.equal(s.hideHomeFeed, false);
   assert.equal(s.homeRedirect, 'following');
-  assert.equal(s.chatWidth, 'default');
+  assert.equal(s.chatWidth, 0);
+  assert.equal(s.chatFontSize, 'default');
   assert.deepEqual([...Object.keys(s)].sort(), [...Object.keys(TF.DEFAULTS)].sort());
   assert.deepEqual(plain(TF.normalizeSettings(null)), plain(TF.normalizeSettings({})));
 });
@@ -29,19 +30,21 @@ test('settings persist to localStorage and notify listeners', () => {
 });
 
 test('stored settings are loaded on startup', () => {
-  const { TF } = loadTF({ stored: { hideSideNav: true, chatWidth: 'wide' } });
+  const { TF } = loadTF({ stored: { hideSideNav: true, chatWidth: 420 } });
   assert.equal(TF.settings.hideSideNav, true);
-  assert.equal(TF.settings.chatWidth, 'wide');
+  assert.equal(TF.settings.chatWidth, 420);
 });
 
 test('extension platform writes browser.storage.local and adopts its value on startup', async () => {
   const writes = [];
+  let stored = { hideStories: false, hidePanels: true };
   let onChanged = null;
+  const tick = () => new Promise((r) => setTimeout(r, 0));
   const setup = (w) => {
     w.browser = { storage: {
       local: {
-        get: async () => ({ 'untwitch.settings': { hideStories: false, hidePanels: true } }),
-        set: async (v) => { writes.push(v); },
+        get: async () => ({ 'untwitch.settings': stored }),
+        set: async (v) => { writes.push(v); stored = v['untwitch.settings']; },
       },
       onChanged: { addListener: (fn) => { onChanged = fn; } },
     } };
@@ -49,13 +52,22 @@ test('extension platform writes browser.storage.local and adopts its value on st
   const { TF, window } = loadTF({ platform: 'extension', setup, stored: { hidePanels: false } });
   assert.equal(TF.settings.hidePanels, false, 'sync cache first');
   TF.watchStorage();
-  await new Promise((r) => setTimeout(r, 0));
+  await tick();
   assert.equal(TF.settings.hidePanels, true, 'storage.local wins');
   assert.equal(JSON.parse(window.localStorage.getItem('untwitch.settings')).hidePanels, true, 'cache refreshed');
-  onChanged({ 'untwitch.settings': { newValue: { hidePanels: false } } }, 'local');
+  stored = { hidePanels: false }; // changed in another tab
+  onChanged({ 'untwitch.settings': { newValue: stored } }, 'local');
+  await tick();
   assert.equal(TF.settings.hidePanels, false);
   TF.saveSettings({ hideBits: true });
   assert.equal(writes.at(-1)['untwitch.settings'].hideBits, true);
+  // Two quick toggles: the late echo of the first one must not undo the second.
+  const first = writes.at(-1)['untwitch.settings'];
+  TF.saveSettings({ hideWhispers: true });
+  onChanged({ 'untwitch.settings': { newValue: first } }, 'local');
+  assert.equal(TF.settings.hideWhispers, true);
+  await tick();
+  assert.equal(TF.settings.hideWhispers, true);
 });
 
 test('reloadSettings picks up other tabs and is a no-op when unchanged', () => {
@@ -125,4 +137,44 @@ test('main() keeps initialising later modules when one throws', () => {
   console.error = () => {};
   try { TF.main(); } finally { console.error = err; }
   assert.equal(panel, true);
+});
+
+test('chat width migrates named sizes and clamps; lists and overrides are cleaned', () => {
+  const { TF } = loadTF();
+  const n = (raw) => plain(TF.normalizeSettings(raw));
+  assert.equal(n({ chatWidth: 'wide' }).chatWidth, 420);
+  assert.equal(n({ chatWidth: 'default' }).chatWidth, 0);
+  assert.equal(n({ chatWidth: 5000 }).chatWidth, 800);
+  assert.deepEqual(n({ blockedTags: [' English ', 'english', '', 4] }).blockedTags, ['English']);
+  assert.deepEqual(n({ channelOverrides: { ok: { chatWidth: 'wide', hideBits: true }, 'Bad Name': { chatWidth: 300 }, none: {} } }).channelOverrides,
+    { ok: { chatWidth: 420 } });
+});
+
+test('hotkeyFrom needs a modifier or a function key', () => {
+  const { TF } = loadTF();
+  const k = (e) => TF.hotkeyFrom({ ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...e });
+  assert.equal(k({ altKey: true, key: 'u', code: 'KeyU' }), 'Alt+U');
+  assert.equal(k({ altKey: true, key: '\u00a8', code: 'KeyU' }), 'Alt+U', 'macOS dead key');
+  assert.equal(k({ ctrlKey: true, shiftKey: true, key: '!', code: 'Digit1' }), 'Ctrl+Shift+1');
+  assert.equal(k({ key: 'F2', code: 'F2' }), 'F2');
+  assert.equal(k({ key: 'u', code: 'KeyU' }), '');
+  assert.equal(k({ shiftKey: true, key: 'U', code: 'KeyU' }), '');
+  assert.equal(k({ altKey: true, key: 'Alt', code: 'AltLeft' }), '');
+  assert.equal(TF.normalizeSettings({ hotkey: 'U' }).hotkey, 'Alt+U');
+});
+
+test('channel settings override the general ones only on that channel', () => {
+  const { TF } = loadTF({ url: 'https://www.twitch.tv/one', stored: { chatWidth: 300 } });
+  TF.saveChannelSetting('one', 'chatWidth', 500);
+  assert.equal(TF.effective().chatWidth, 500);
+  assert.equal(TF.settingsFor('two').chatWidth, 300);
+  assert.equal(TF.settingsFor('constructor').chatWidth, 300);
+  TF.saveChannelSetting('one', 'chatWidth', undefined);
+  assert.deepEqual(plain(TF.settings.channelOverrides), {});
+});
+
+test('backups round-trip; anything else is refused', () => {
+  const { TF } = loadTF({ stored: { hideBits: true, blockedTags: ['English'] } });
+  assert.deepEqual(plain(TF.parseBackup(TF.exportSettings())), plain(TF.settings));
+  for (const bad of ['', 'null', '{}', '{"app":"other","settings":{}}']) assert.equal(TF.parseBackup(bad), null);
 });
