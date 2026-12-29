@@ -5,10 +5,10 @@
   "description": "A calmer, customizable Twitch: Firefox add-on and userscript",
   "license": "MIT",
   "scripts": {
-    "build": "python3 build.py",
+    "build": "python3 scripts/build.py",
     "test": "node --test tests/*.test.js",
-    "lint:ext": "web-ext lint --source-dir extension",
-    "package:ext": "web-ext build --source-dir extension --overwrite-dest"
+    "lint:ext": "web-ext lint --source-dir dist/extension",
+    "package:ext": "web-ext build --source-dir dist/extension --overwrite-dest"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",

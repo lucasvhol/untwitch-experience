@@ -40,7 +40,7 @@ the channel points bonus, volume by mouse wheel, a minimal top bar. No emote sys
 Until it is on addons.mozilla.org:
 
 1. Download or clone this repository.
-2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `extension/manifest.json`.
+2. Open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `dist/extension/manifest.json`.
 3. Open Twitch. Click the **UnTwitch** toolbar button, the **UnTwitch icon** in Twitch's top bar or the bottom left corner, or press <kbd>Alt</kbd>+<kbd>U</kbd>.
 
 To get a signed `.xpi` for permanent install, run `npm run package:ext` and submit the zip to AMO
@@ -50,9 +50,7 @@ and declares no data collection.
 ### Userscript
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
-2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/untwitch.user.js) and click **Install**.
-   While this repository is private, that link (and automatic updates) only works signed in to GitHub: open the file on GitHub and
-   paste its contents into a new script instead.
+2. Open [`untwitch.user.js`](https://raw.githubusercontent.com/lucasvhol/untwitch-experience/main/dist/untwitch.user.js) and click **Install**.
 3. Open settings with <kbd>Alt</kbd>+<kbd>U</kbd>, the UnTwitch icon on the page, or your manager's menu → **Settings**.
 
 ## Presets
@@ -186,11 +184,13 @@ They can run side by side. If both hide or resize the same thing (for example ch
 
 ## Development
 
-`src/` is concatenated by `build.py` into `untwitch.user.js` and the `extension/` folder. Built files are committed so both can be
-installed straight from GitHub; CI fails if they are stale.
+`scripts/build.py` concatenates `src/` into `dist/untwitch.user.js` and `dist/extension/`. Edit `src/`, never `dist/`: the build
+overwrites it. Built files are committed so both can be installed straight from GitHub; CI fails if they are stale.
 
 | File | Responsibility |
 | :--- | :--- |
+| `src/modules.json` | Module list and order, shared by the build and the tests; add new files here |
+| `src/header.js` | Userscript metadata block |
 | `src/core.js` | Defaults, enums, normalization, storage (GM / `browser.storage.local` with a sync `localStorage` cache), DOM builder, route detection |
 | `src/layout.js` | Pure CSS rule builders injected at `document_start` |
 | `src/features.js` | Redirects, autoplay stop, theatre mode, raids, wheel volume, clicks, and tagging of rows and blocked cards |
@@ -202,8 +202,8 @@ installed straight from GitHub; CI fails if they are stale.
 
 ```bash
 npm install
-python build.py          # rebuild untwitch.user.js and extension/
-python build.py --check  # verify built files are current (CI)
+python scripts/build.py          # rebuild dist/
+python scripts/build.py --check  # verify built files are current (CI)
 npm test                 # node:test + jsdom
 npm run lint:ext         # Mozilla's add-on linter (web-ext lint)
 npm run package:ext      # zip for AMO in web-ext-artifacts/
@@ -215,7 +215,7 @@ npm run package:ext      # zip for AMO in web-ext-artifacts/
 2. Add CSS to `TF.LAYOUT_RULES` / `TF.LAYOUT_VALUE_RULES` in `src/layout.js`, or behavior to `src/features.js`.
 3. Add it to `TF.SETTINGS_SCHEMA` in `src/settings-panel.js` (for an everyday option, also add its key to `TF.QUICK_GROUPS` there, keeping the quick view at about 20), and its Portuguese text to `src/i18n.js`.
    If presets should leave it alone, list it in `TF.PRESET_KEEP`.
-4. `python build.py && npm test`; the tests check that defaults, schema, enums and presets stay in sync.
+4. `python scripts/build.py && npm test`; the tests check that defaults, schema, enums and presets stay in sync.
 
 ## Credits
 

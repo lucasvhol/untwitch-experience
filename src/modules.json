@@ -1,0 +1,9 @@
+[
+  "core.js",
+  "layout.js",
+  "features.js",
+  "presets.js",
+  "i18n.js",
+  "settings-panel.js",
+  "main.js"
+]
