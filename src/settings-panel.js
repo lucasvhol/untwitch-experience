@@ -1,4 +1,4 @@
-/* settings-panel.js: the settings popover (gear in Twitch's top bar, Alt+U, the toolbar button, or the userscript menu).
+/* settings-panel.js: the settings popover (gear in Twitch's top bar, the keyboard shortcut, the toolbar button, or the userscript menu).
  *
  * One compact popover with three levels: quick toggles (Hide options + `quick: true` fields) -> "All settings"
  * category list -> one category's options, with a back button. Search covers every setting from any level.
@@ -17,6 +17,10 @@ TF.SETTINGS_SCHEMA = [
   { key: 'hideHomeClips', short: 'Clips', label: 'Clip rows' },
   { key: 'hideBrowseLink', short: 'Browse tab', label: 'Browse tab' },
   { key: 'hideViewerCounts', short: 'Viewer counts', label: 'Viewer counts', desc: 'Sidebar, stream cards and channel pages' },
+  { heading: 'Following page' },
+  { key: 'hideFollowingStories', short: 'Following stories', label: 'Stories on the Following page' },
+  { key: 'hideFollowingRecs', short: 'Following recs', label: 'Recommended channels on the Following page' },
+  { key: 'hideFollowingContinue', short: 'Following videos', label: 'Continue watching on the Following page' },
   { heading: 'Sidebar and top bar' },
   { key: 'hideSideNav', short: 'Whole sidebar', label: 'Whole sidebar' },
   { key: 'hideRecommendedChannels', short: 'Recommended', label: 'Recommended channels', desc: 'Your followed channels stay' },
@@ -27,13 +31,14 @@ TF.SETTINGS_SCHEMA = [
   { key: 'hideBits', short: 'Bits', label: 'Get Bits buttons (diamond icon)', desc: 'Top bar and the bits button in chat' },
   { key: 'hideWhispers', short: 'Whispers', label: 'Whispers' },
   { key: 'hideNotifications', short: 'Inbox', label: 'Notifications inbox' },
-  { key: 'hideTurboPromo', short: 'Turbo', label: 'Turbo offers', desc: 'Discount banners and the Turbo button in the top bar' },
+  { key: 'hideTurboPromo', short: 'Turbo', label: 'Turbo offers', desc: 'Discounts and the Turbo or "Get Ad-Free" button in the top bar' },
   { heading: 'Channel and player' },
   { key: 'hideExtensions', short: 'Extensions', label: 'Extension overlays', desc: 'Panels and overlays drawn over the player' },
   { key: 'hidePanels', short: 'About panels', label: 'About and channel panels', desc: 'Everything under the stream info on a channel page' },
   { key: 'hideLeaderboard', short: 'Leaderboards', label: 'Gift and cheer leaderboards' },
   { key: 'hideGiftButtons', short: 'Gift subs', label: 'Gift sub buttons' },
   { key: 'hideCelebrations', short: 'Celebrations', label: 'Celebration effects' },
+  { key: 'hideSaleBanners', short: 'Sale banners', label: 'Sale banners', desc: 'Gift sub sales and leaderboards above chat and on channel pages' },
   { heading: 'Chat' },
   { key: 'hideChatMessages', short: 'Messages', label: 'Chat messages', desc: 'The message box stays, so you can still talk' },
   { key: 'hideCommunityHighlights', short: 'Highlights', label: 'Highlight banners', desc: 'Hype trains, polls, predictions and drops above chat' },
@@ -42,21 +47,33 @@ TF.SETTINGS_SCHEMA = [
   { key: 'homeRedirect', label: 'Opening twitch.tv goes to', type: 'select', options: [['off', 'Front page'], ['following', 'Following'], ['browse', 'Browse']] },
   { key: 'directorySort', label: 'Sort categories by', desc: 'Default order of live channels in a category; Twitch\u2019s menu still changes it',
     type: 'select', options: [['off', 'Twitch'], ['RELEVANCE', 'For you'], ['VIEWER_COUNT', 'Most viewers'], ['VIEWER_COUNT_ASC', 'Fewest'], ['RECENT', 'Newest']] },
-  { key: 'stopHomeAutoplay', short: 'Stop autoplay', label: 'Stop front-page autoplay', desc: 'Pauses the featured stream carousel', quick: true },
-  { key: 'autoTheatre', short: 'Theatre mode', label: 'Theatre mode by default', desc: 'Once per channel visit; leaving it sticks', quick: true },
+  { key: 'stopHomeAutoplay', short: 'Stop autoplay', label: 'Stop front-page autoplay', desc: 'Featured streams play only when you press play', quick: true },
+  { key: 'autoTheatre', short: 'Theatre mode', label: 'Theatre mode by default', desc: 'Channels and past broadcasts, once per visit; leaving it sticks', quick: true },
+  { key: 'wheelVolume', label: 'Volume with the mouse wheel', desc: 'Scroll over the player', type: 'select', options: [['off', 'Off'], ['wheel', 'Wheel'], ['shift', 'Shift + wheel']] },
+  { key: 'expandFollows', short: 'Expand follows', label: 'Expand followed channels', desc: 'Opens "Show More" until every live channel is listed', quick: true },
+  { key: 'blockRaids', short: 'Block raids', label: 'Don\u2019t follow raids', desc: 'Returns to the channel you were watching when it raids another one', quick: true },
   { key: 'skipMatureGate', label: 'Skip the mature content warning', desc: 'Clicks "Start Watching" for you' },
   { key: 'autoClaimBonus', short: 'Claim bonus', label: 'Auto-claim channel points bonus', quick: true },
   { section: 'Chat', icon: 'chat' },
-  { key: 'chatWidth', label: 'Chat width', type: 'select', options: [['default', 'Default'], ['narrow', 'Narrow'], ['wide', 'Wide'], ['wider', 'Wider']] },
+  { key: 'chatWidth', label: 'Chat width', type: 'range', step: 10 },
   { key: 'chatFontSize', label: 'Chat text size', type: 'select', options: [['default', 'Default'], ['small', 'Small'], ['large', 'Large'], ['huge', 'Huge']] },
   { section: 'Look', icon: 'look' },
   { key: 'minimalNav', label: 'Minimal top bar', desc: 'Slides away; hover the top edge to bring it back' },
   { key: 'siteFont', label: 'Font', type: 'select', options: [['default', 'Default'], ['system', 'System'], ['arial', 'Arial']] },
   { key: 'squareAvatars', label: 'Square avatars' },
   { key: 'reduceAnimations', label: 'Reduce animations', desc: 'Menus and pages switch instantly; the player is untouched' },
+  { key: 'customCss', label: 'Custom CSS', desc: 'Added after UnTwitch\u2019s own styles. Only paste CSS you trust', type: 'text' },
+  { section: 'Block', icon: 'block' },
+  { key: 'blockedCategories', label: 'Blocked categories', desc: 'Hidden from Browse and the front page', type: 'list', placeholder: 'Just Chatting' },
+  { key: 'blockedChannels', label: 'Blocked channels', desc: 'Not blocked on Twitch itself, only hidden for you', type: 'list', placeholder: 'channel_name' },
+  { key: 'blockedTags', label: 'Blocked tags', desc: 'As shown on stream cards', type: 'list', placeholder: 'English' },
+  { section: 'Channels', icon: 'channel' },
+  { key: 'channelOverrides', label: 'Settings for one channel', desc: 'Override the general settings where you want something different', type: 'channels' },
   { section: 'Menu', icon: 'menu' },
   { key: 'panelTheme', label: 'Menu theme', type: 'select', options: [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']] },
-  { key: 'navButton', label: 'Gear button in the top bar', desc: 'Alt+U and the toolbar button always open this menu' },
+  { key: 'navButton', label: 'Gear button in the top bar', desc: 'The keyboard shortcut and toolbar button always open this menu' },
+  { key: 'hotkey', label: 'Keyboard shortcut', desc: 'Click, then press Ctrl, Alt or Meta with a letter or number, or a function key', type: 'hotkey' },
+  { key: 'language', label: 'Menu language', type: 'select', options: [['auto', 'Auto'], ['en', 'English'], ['pt', 'Portugu\u00EAs']] },
 ];
 
 /**
@@ -76,6 +93,8 @@ TF.ICONS = {
     ['circle', { cx: '7.5', cy: '11', r: '1.2' }], ['circle', { cx: '10.5', cy: '7', r: '1.2' }], ['circle', { cx: '15.5', cy: '7.5', r: '1.2' }]],
   menu: [['path', { d: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1' }],
     ['circle', { cx: '15', cy: '6', r: '2' }], ['circle', { cx: '9', cy: '12', r: '2' }], ['circle', { cx: '17', cy: '18', r: '2' }]],
+  block: [['circle', { cx: '12', cy: '12', r: '9' }], ['path', { d: 'M5.6 5.6l12.8 12.8' }]],
+  channel: [['circle', { cx: '12', cy: '8', r: '4' }], ['path', { d: 'M4 21a8 8 0 0 1 16 0' }]],
   close: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
   back: [['path', { d: 'M15 5l-7 7 7 7' }]],
   chevron: [['path', { d: 'M9 5l7 7-7 7' }]],
@@ -121,7 +140,7 @@ TF.panelThemeFor = (setting, doc = document) =>
 TF.themeCss = (sel) => `
   ${sel} {
     --bg: #ffffff; --bg2: #f6f6f8; --bg3: #ececf0; --fg: #111114; --fg2: #5c5c66; --line: #e2e2e8;
-    --accent: #9147ff; --focus: #3b82f6; --shadow: 0 24px 64px rgba(0, 0, 0, .28);
+    --accent: #9147ff; --fill: #9147ff; --focus: #3b82f6; --shadow: 0 24px 64px rgba(0, 0, 0, .28);
   }
   ${sel}[data-theme="dark"] {
     --bg: #18181b; --bg2: #202024; --bg3: #2b2b31; --fg: #f2f2f5; --fg2: #a1a1ab; --line: #34343b;
@@ -134,7 +153,7 @@ TF.CONTROLS_CSS = `
     border-radius: 11px; background: var(--bg3); border: 1px solid var(--line); cursor: pointer; transition: background .15s; }
   .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
     background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .15s; }
-  .switch:checked { background: var(--accent); border-color: var(--accent); }
+  .switch:checked { background: var(--fill); border-color: var(--fill); }
   .switch:checked::after { transform: translateX(18px); }
   .seg { display: inline-flex; flex: none; background: var(--bg3); border-radius: 10px; padding: 3px; gap: 2px; }
   .seg button { border: 0; background: transparent; color: var(--fg2); font: inherit; font-size: 13px; padding: 5px 11px;
@@ -187,7 +206,7 @@ TF.PANEL_CSS = `
   .pill { border: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: inherit; font-size: 12.5px;
     padding: 4px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .1s, border-color .1s; }
   .pill:hover { border-color: var(--fg2); }
-  .pill[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pill[aria-checked="true"] { background: var(--fill); border-color: var(--fill); color: #fff; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
   .list .row:last-child { border-bottom: 0; }
   .label { display: flex; flex-direction: column; min-width: 0; cursor: pointer; }
@@ -210,7 +229,21 @@ TF.PANEL_CSS = `
   .preset b { display: block; margin-bottom: 2px; }
   .preset span { color: var(--fg2); font-size: 12px; }
   .preset[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-  footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  .row.stack { flex-direction: column; align-items: stretch; gap: 8px; }
+  .range { display: flex; align-items: center; gap: 8px; flex: none; }
+  .range input { width: 150px; accent-color: var(--fill); }
+  .range output { min-width: 52px; text-align: right; color: var(--fg2); }
+  .field { width: 100%; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg2);
+    color: var(--fg); font: inherit; }
+  textarea.field { height: 110px; padding: 8px 10px; resize: vertical; font: 12px/1.5 ui-monospace, Consolas, monospace; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--bg3); color: var(--fg); font: inherit; font-size: 12.5px; padding: 3px 10px;
+    border-radius: 999px; cursor: pointer; }
+  .chip:hover { border-color: var(--fg2); }
+  .notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px;
+    border-top: 1px solid var(--line); background: var(--bg2); }
+  .notice[hidden] { display: none; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   @media (max-width: 520px) { h1 { display: none; } }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -223,6 +256,9 @@ TF.panel = {
   query: '',
   anchor: null,
   returnFocus: null,
+  /** Message at the bottom of the menu: { text, undo } where undo is the settings to go back to, or null. */
+  notice: null,
+  bulkSave: false,
 
   isOpen() { return !!(this.host && this.host.isConnected); },
 
@@ -241,7 +277,7 @@ TF.panel = {
     root.append(TF.el('style', { text: TF.PANEL_CSS }));
     const panel = TF.el('div', {
       class: 'panel', role: 'dialog', 'aria-labelledby': 'untw-title', 'data-theme': TF.panelThemeFor(TF.settings.panelTheme),
-    }, [TF.el('header'), TF.el('main')]);
+    }, [TF.el('header'), TF.el('main'), TF.el('div', { class: 'notice', role: 'status' })]);
     // Keep Twitch's global hotkeys (alt+t, alt+x, space...) from firing while the panel has focus.
     for (const type of ['keydown', 'keypress', 'keyup']) {
       panel.addEventListener(type, (e) => {
@@ -259,8 +295,10 @@ TF.panel = {
   close() {
     if (!this.isOpen()) return;
     document.removeEventListener('pointerdown', this.onOutside, true);
+    if (this.root.activeElement) this.root.activeElement.blur(); // commits text you were still typing
     this.host.remove();
     this.host = null;
+    this.notice = null;
     if (this.returnFocus && this.returnFocus.isConnected && typeof this.returnFocus.focus === 'function') this.returnFocus.focus();
   },
 
@@ -270,7 +308,8 @@ TF.panel = {
   onOutside: (e) => {
     const p = TF.panel;
     const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
-    if (path.includes(p.host) || (p.anchor && path.includes(p.anchor))) return;
+    // The gear toggles the menu by itself, also when the shortcut opened it.
+    if (path.includes(p.host) || path.some((n) => n === p.anchor || n.id === 'untw-gear')) return;
     p.close();
   },
 
@@ -307,31 +346,54 @@ TF.panel = {
 
   title() {
     if (this.view === 'quick') return TF.NAME;
-    return this.view === 'all' ? 'All settings' : this.view;
+    return TF.t(this.view === 'all' ? 'All settings' : this.view);
   },
 
   render() {
+    this.lang = TF.lang();
     const header = this.root.querySelector('header');
     const top = this.view === 'quick';
     const search = TF.el('input', {
-      class: 'search', type: 'search', placeholder: 'Search settings', 'aria-label': 'Search settings', value: this.query,
+      class: 'search', type: 'search', placeholder: TF.t('Search settings'), 'aria-label': TF.t('Search settings'), value: this.query,
       oninput: (e) => this.setQuery(e.target.value),
     });
     header.replaceChildren(...[
       top ? (TF.ICON_URL ? TF.el('img', { class: 'logo', src: TF.ICON_URL, alt: '', width: '22', height: '22', draggable: 'false' }) : null)
-        : TF.el('button', { class: 'icon-btn', title: 'Back (Esc)', 'aria-label': 'Back', 'data-action': 'back', onclick: () => this.back() }, [TF.icon('back', 18)]),
+        : TF.el('button', { class: 'icon-btn', title: TF.t('Back (Esc)'), 'aria-label': TF.t('Back'), 'data-action': 'back', onclick: () => this.back() }, [TF.icon('back', 18)]),
       TF.el('h1', { id: 'untw-title', text: this.title() }),
       search,
-      top ? TF.el('button', { class: 'btn', text: 'All settings', 'data-action': 'all-settings', onclick: () => this.go('all') }) : null,
-      TF.el('button', { class: 'icon-btn', title: 'Close', 'aria-label': 'Close', onclick: () => this.close() }, [TF.icon('close', 16)]),
+      top ? TF.el('button', { class: 'btn', text: TF.t('All settings'), 'data-action': 'all-settings', onclick: () => this.go('all') }) : null,
+      TF.el('button', { class: 'icon-btn', title: TF.t('Close'), 'aria-label': TF.t('Close'), onclick: () => this.close() }, [TF.icon('close', 16)]),
     ].filter(Boolean));
     this.renderMain();
+    this.renderNotice();
   },
 
-  matches(f, section = '') {
-    const q = this.query;
-    const options = (f.options || []).map(([, text]) => text).join(' ');
-    return !q || `${section} ${f.label} ${f.desc || ''} ${options}`.toLowerCase().includes(q);
+  /** Search covers the section, group, labels, description and choices, in English and the menu language. */
+  matches(f, section = '', heading = '') {
+    const texts = [section, heading, f.label, f.short, f.desc, ...(f.options || []).map(([, text]) => text)].filter(Boolean);
+    return !this.query || texts.some((text) => `${text}\n${TF.t(text)}`.toLowerCase().includes(this.query));
+  },
+
+  /** Save a change that replaces many settings at once, and offer to undo it. */
+  saveWithUndo(patch, text) {
+    this.notice = { text, undo: TF.settings };
+    this.bulkSave = true;
+    try { TF.saveSettings(patch); } finally { this.bulkSave = false; }
+  },
+
+  renderNotice() {
+    const bar = this.root.querySelector('.notice');
+    const n = this.notice;
+    bar.hidden = !n;
+    bar.replaceChildren(...(n ? [
+      TF.el('span', { text: n.text }),
+      n.undo && TF.el('button', { class: 'btn', text: TF.t('Undo'), 'data-action': 'undo', onclick: () => {
+        this.notice = null;
+        TF.saveSettings(n.undo);
+        this.renderNotice();
+      } }),
+    ].filter(Boolean) : []));
   },
 
   renderMain() {
@@ -340,12 +402,12 @@ TF.panel = {
     if (this.query) {
       let found = 0;
       for (const s of TF.schemaSections()) {
-        const fields = s.fields.filter((f) => this.matches(f, s.section));
+        const fields = s.groups.flatMap((g) => g.fields.filter((f) => this.matches(f, s.section, g.heading)));
         if (!fields.length) continue;
         found += fields.length;
-        main.append(TF.el('h2', { text: s.section }), TF.el('div', { class: 'list' }, fields.map((f) => this.renderField(f))));
+        main.append(TF.el('h2', { text: TF.t(s.section) }), TF.el('div', { class: 'list' }, fields.map((f) => this.renderField(f))));
       }
-      if (!found) main.append(TF.el('p', { class: 'empty', text: `No settings match \u201C${this.query}\u201D` }));
+      if (!found) main.append(TF.el('p', { class: 'empty', text: `${TF.t('No settings match')} \u201C${this.query}\u201D` }));
       return;
     }
     if (this.view === 'quick') main.append(...this.renderQuick());
@@ -361,13 +423,13 @@ TF.panel = {
   renderQuick() {
     const pill = (f) => TF.el('button', {
       class: 'pill', type: 'button', role: 'switch', 'aria-checked': String(!!TF.settings[f.key]), 'data-key': f.key,
-      title: f.desc ? `${f.label}: ${f.desc}` : f.label, text: f.short || f.label,
+      title: f.desc ? `${TF.t(f.label)}: ${TF.t(f.desc)}` : TF.t(f.label), text: TF.t(f.short || f.label),
       onclick: () => TF.saveSettings({ [f.key]: !TF.settings[f.key] }),
     });
     return [
-      TF.el('p', { class: 'hint', text: 'Highlighted items are hidden. Hover for details; All settings has everything.' }),
+      TF.el('p', { class: 'hint', text: TF.t('Highlighted items are hidden or on. Hover for details; All settings has everything.') }),
       ...TF.quickGroups().map((g) => TF.el('div', { class: 'group' }, [
-        TF.el('h2', { text: g.heading }),
+        TF.el('h2', { text: TF.t(g.heading) }),
         TF.el('div', { class: 'pills' }, g.fields.map(pill)),
       ])),
     ];
@@ -375,13 +437,13 @@ TF.panel = {
 
   /** Category list: Presets first, then every schema section with a preview of what it holds. */
   renderCategories() {
-    const cats = [{ name: 'Presets', icon: 'presets', hint: Object.values(TF.PRESETS).map((p) => p.label).join(', ') },
-      ...TF.schemaSections().map((s) => ({ name: s.section, icon: s.icon, hint: s.fields.map((f) => f.label).join(', ') }))];
-    return TF.el('nav', { class: 'cats', 'aria-label': 'Categories' }, cats.map((c) => TF.el('button', {
+    const cats = [{ name: 'Presets', icon: 'presets', hint: Object.values(TF.PRESETS).map((p) => TF.t(p.label)).join(', ') },
+      ...TF.schemaSections().map((s) => ({ name: s.section, icon: s.icon, hint: s.fields.map((f) => TF.t(f.label)).join(', ') }))];
+    return TF.el('nav', { class: 'cats', 'aria-label': TF.t('Categories') }, cats.map((c) => TF.el('button', {
       class: 'cat', 'data-cat': c.name, onclick: () => this.go(c.name),
     }, [
       TF.el('span', { class: 'ico', 'aria-hidden': 'true' }, [TF.icon(c.icon, 18)]),
-      TF.el('span', { class: 'txt' }, [TF.el('b', { text: c.name }), TF.el('span', { text: c.hint })]),
+      TF.el('span', { class: 'txt' }, [TF.el('b', { text: TF.t(c.name) }), TF.el('span', { text: c.hint })]),
       TF.el('span', { class: 'chev', 'aria-hidden': 'true' }, [TF.icon('chevron', 16)]),
     ])));
   },
@@ -391,47 +453,171 @@ TF.panel = {
     if (!s) return [];
     const out = [];
     for (const g of s.groups) {
-      if (g.heading) out.push(TF.el('h2', { text: g.heading }));
+      if (g.heading) out.push(TF.el('h2', { text: TF.t(g.heading) }));
       out.push(TF.el('div', { class: 'list' }, g.fields.map((f) => this.renderField(f))));
     }
     if (name === 'Menu' && TF.VERSION) out.push(TF.el('p', { class: 'desc', 'data-version': '', text: `${TF.NAME} v${TF.VERSION} (${TF.PLATFORM})` }));
-    out.push(TF.el('footer', {}, [TF.el('button', {
-      class: 'btn', text: `Reset ${s.section.toLowerCase()}`, 'data-action': 'reset-section',
-      onclick: () => TF.saveSettings(Object.fromEntries(s.fields.map((f) => [f.key, TF.DEFAULTS[f.key]]))),
-    })]));
+    out.push(TF.el('footer', {}, [
+      ...(name === 'Menu' ? this.renderBackup() : []),
+      TF.el('button', {
+        class: 'btn', text: TF.t('Reset this section'), 'data-action': 'reset-section',
+        onclick: () => this.saveWithUndo(Object.fromEntries(s.fields.map((f) => [f.key, TF.DEFAULTS[f.key]])), TF.t('Section reset.')),
+      }),
+    ]));
     return out;
+  },
+
+  renderBackup() {
+    const file = TF.el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: () => this.importFile(file.files[0]) });
+    return [
+      TF.el('button', { class: 'btn', text: TF.t('Export settings'), 'data-action': 'export', onclick: () => this.exportFile() }),
+      TF.el('button', { class: 'btn', text: TF.t('Import settings'), 'data-action': 'import', onclick: () => file.click() }),
+      file,
+    ];
+  },
+
+  exportFile() {
+    const url = URL.createObjectURL(new Blob([TF.exportSettings()], { type: 'application/json' }));
+    TF.el('a', { href: url, download: 'untwitch-settings.json' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  },
+
+  async importFile(file) {
+    if (!file) return;
+    const settings = TF.parseBackup(await file.text());
+    if (settings) this.saveWithUndo(settings, TF.t('Settings imported.'));
+    else this.notice = { text: TF.t('That file is not an UnTwitch backup.'), undo: null };
+    if (this.isOpen()) this.renderNotice();
   },
 
   renderPresets() {
     const active = TF.activePreset(TF.settings);
     return [
-      TF.el('p', { class: 'desc', text: 'One click sets how much Twitch shows. Behavior, chat size, look and menu settings stay as they are.' }),
+      TF.el('p', { class: 'desc', text: TF.t('One click sets how much Twitch shows. Behavior, chat size, look and menu settings stay as they are.') }),
       TF.el('div', { class: 'presets' }, Object.entries(TF.PRESETS).map(([name, p]) => TF.el('button', {
         class: 'preset', 'aria-pressed': String(name === active), 'data-preset': name,
-        onclick: () => TF.saveSettings(TF.presetSettings(name, TF.settings)),
-      }, [TF.el('b', { text: p.label }), TF.el('span', { text: p.desc || '' })]))),
+        onclick: () => this.saveWithUndo(TF.presetSettings(name, TF.settings), TF.t('Preset applied.')),
+      }, [TF.el('b', { text: TF.t(p.label) }), TF.el('span', { text: TF.t(p.desc) })]))),
       TF.el('footer', {}, [TF.el('button', {
-        class: 'btn', text: 'Reset everything', 'data-action': 'reset-all',
-        onclick: () => TF.saveSettings({ ...TF.DEFAULTS }),
+        class: 'btn', text: TF.t('Reset everything'), 'data-action': 'reset-all',
+        onclick: () => this.saveWithUndo({ ...TF.DEFAULTS }, TF.t('All settings reset.')),
       })]),
     ];
   },
 
   renderField(f) {
     const id = `untw-${f.key}`;
-    const label = TF.el('label', { class: 'label', for: id }, [f.label, f.desc ? TF.el('span', { class: 'desc', text: f.desc }) : null]);
-    return TF.el('div', { class: 'row', 'data-key': f.key }, [label, this.renderControl(f, id)]);
+    const label = TF.el('label', { class: 'label', for: id }, [TF.t(f.label), f.desc ? TF.el('span', { class: 'desc', text: TF.t(f.desc) }) : null]);
+    const stack = ['text', 'list', 'channels'].includes(f.type);
+    return TF.el('div', { class: `row${stack ? ' stack' : ''}`, 'data-key': f.key }, [label, this.renderControl(f, id)]);
   },
+
+  /** Radio-style buttons. `options` is [[value, text]]; pick(value) runs on click. */
+  segmented(options, current, label, id, pick) {
+    return TF.el('div', { class: 'seg', role: 'radiogroup', 'aria-label': label, id }, options.map(([value, text]) => TF.el('button', {
+      role: 'radio', 'aria-checked': String(current === value), 'data-value': String(value), text: TF.t(text), onclick: () => pick(value),
+    })));
+  },
+
+  /** Slider with a button back to unset ("Default", or "General" for one channel). Dragging previews the width; releasing saves it. */
+  rangeControl(f, id, value, save, unset = 'Default') {
+    const [min, max] = TF.RANGES[f.key];
+    const text = (v) => (v ? `${v} px` : TF.t(unset));
+    const out = TF.el('output', { for: id, text: text(value) });
+    return TF.el('div', { class: 'range' }, [
+      TF.el('input', {
+        type: 'range', id, min: String(min), max: String(max), step: String(f.step), value: String(value || 340),
+        oninput: (e) => { out.textContent = text(Number(e.target.value)); TF.applyLayout({ [f.key]: Number(e.target.value) }); },
+        onchange: (e) => save(Number(e.target.value)),
+      }),
+      out,
+      value ? TF.el('button', { class: 'btn', text: TF.t(unset), 'data-action': `default-${f.key}`, onclick: () => save(0) }) : null,
+    ]);
+  },
+
+  /** Chips that remove an entry on click, and a box that adds one or more (comma separated) on Enter. */
+  listControl(f, id) {
+    const names = TF.settings[f.key];
+    const save = (list) => TF.saveSettings({ [f.key]: list });
+    const add = (input) => {
+      const added = input.value.split(',').filter((x) => x.trim());
+      if (added.length) save([...names, ...added]);
+    };
+    return TF.el('div', { class: 'chips' }, [
+      ...names.map((name) => TF.el('button', {
+        class: 'chip', title: TF.t('Remove'), 'aria-label': `${TF.t('Remove')} ${name}`, text: `${name} \u00D7`,
+        onclick: () => save(names.filter((n) => n !== name)),
+      })),
+      TF.el('input', {
+        class: 'field', type: 'text', id, placeholder: `${TF.t('Add and press Enter, for example')} ${f.placeholder}`,
+        onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); add(e.target); } },
+        onchange: (e) => add(e.target),
+      }),
+    ]);
+  },
+
+  /** Records the next valid key combination. */
+  hotkeyControl(f, id) {
+    return TF.el('button', {
+      class: 'btn', id, text: TF.settings.hotkey, 'data-action': 'hotkey',
+      onclick: (e) => { e.currentTarget.dataset.recording = ''; e.currentTarget.textContent = TF.t('Press keys\u2026'); },
+      onblur: (e) => { delete e.currentTarget.dataset.recording; e.currentTarget.textContent = TF.settings.hotkey; },
+      onkeydown: (e) => {
+        if (!('recording' in e.currentTarget.dataset) || e.key === 'Tab') return;
+        e.preventDefault();
+        e.stopPropagation();
+        const combo = TF.hotkeyFrom(e);
+        if (!combo && e.key !== 'Escape') return; // a modifier alone, or a plain letter
+        delete e.currentTarget.dataset.recording;
+        e.currentTarget.textContent = combo || TF.settings.hotkey;
+        if (combo) TF.saveSettings({ hotkey: combo });
+      },
+    });
+  },
+
+  /** Overrides for the channel you are on, then the channels that have some. */
+  channelsControl(id) {
+    const all = TF.settings.channelOverrides;
+    const { channel } = TF.route;
+    const own = all[channel] || {};
+    const rows = !channel ? [] : TF.SETTINGS_SCHEMA.filter((f) => TF.CHANNEL_KEYS.includes(f.key)).map((f) => {
+      const has = Object.hasOwn(own, f.key);
+      const save = (v) => TF.saveChannelSetting(channel, f.key, v);
+      const name = f.label;
+      const control = f.type === 'range'
+        ? this.rangeControl(f, `${id}-${f.key}`, own[f.key] || 0, (v) => save(v || undefined), 'General')
+        : this.segmented([['', 'General'], ...(f.options || [[true, 'On'], [false, 'Off']])], has ? own[f.key] : '', TF.t(name), `${id}-${f.key}`,
+          (v) => save(v === '' ? undefined : v));
+      return TF.el('div', { class: 'row', 'data-key': `channel-${f.key}` }, [TF.el('span', { class: 'label', text: this.channelLabel(f) }), control]);
+    });
+    const names = Object.keys(all).sort();
+    return TF.el('div', { id }, [
+      TF.el('h2', { text: channel || TF.t('No channel open') }),
+      channel ? TF.el('div', { class: 'list' }, rows) : TF.el('p', { class: 'desc', text: TF.t('Open a channel to give it its own settings.') }),
+      names.length ? TF.el('h2', { text: TF.t('Channels with their own settings') }) : null,
+      TF.el('div', { class: 'chips' }, names.map((name) => TF.el('button', {
+        class: 'chip', title: TF.t('Remove'), 'aria-label': `${TF.t('Remove')} ${name}`, text: `${name} \u00D7`,
+        onclick: () => this.saveWithUndo({ channelOverrides: Object.fromEntries(Object.entries(all).filter(([c]) => c !== name)) },
+          `${name}: ${TF.t('settings removed.')}`),
+      }))),
+    ]);
+  },
+
+  /** Hide options read as "Chat messages" in their own section; here they need the verb. */
+  channelLabel: (f) => (f.key.startsWith('hide') ? `${TF.t('Hide')}: ${TF.t(f.label)}` : TF.t(f.label)),
 
   renderControl(f, id) {
     const s = TF.settings;
     const save = (v) => TF.saveSettings({ [f.key]: v });
-    if (f.type === 'select') {
-      return TF.el('div', { class: 'seg', role: 'radiogroup', 'aria-label': f.label, id },
-        f.options.map(([value, text]) => TF.el('button', {
-          role: 'radio', 'aria-checked': String(s[f.key] === value), 'data-value': value, text,
-          onclick: () => save(value),
-        })));
+    if (f.type === 'select') return this.segmented(f.options, s[f.key], TF.t(f.label), id, save);
+    if (f.type === 'range') return this.rangeControl(f, id, s[f.key], save);
+    if (f.type === 'list') return this.listControl(f, id);
+    if (f.type === 'hotkey') return this.hotkeyControl(f, id);
+    if (f.type === 'channels') return this.channelsControl(id);
+    if (f.type === 'text') {
+      const area = TF.el('textarea', { class: 'field', id, spellcheck: 'false', onchange: (e) => save(e.target.value) });
+      area.value = s[f.key];
+      return area;
     }
     return TF.el('input', {
       type: 'checkbox', class: 'switch', role: 'switch', id, checked: !!s[f.key],
@@ -447,15 +633,17 @@ TF.panel = {
     const active = root.activeElement;
     const row = active && active.closest ? active.closest('[data-key]') : null;
     const ds = (active && active.dataset) || {};
-    const inner = ds.value ? `[data-value="${ds.value}"]` : ds.preset ? `[data-preset="${ds.preset}"]`
+    const inner = 'value' in ds ? `[data-value="${ds.value}"]` : ds.preset ? `[data-preset="${ds.preset}"]`
       : ds.action ? `[data-action="${ds.action}"]` : null;
     root.querySelector('.panel').dataset.theme = TF.panelThemeFor(TF.settings.panelTheme);
-    this.renderMain();
+    if (this.lang !== TF.lang()) this.render(); // the menu language itself changed
+    else this.renderMain();
+    this.renderNotice();
     main.scrollTop = scroll;
     if (active && active.classList && active.classList.contains('search')) return; // header is not re-rendered
     let target = null;
     if (row && row.classList.contains('pill')) target = root.querySelector(`main .pill[data-key="${row.dataset.key}"]`);
-    else if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input'}`);
+    else if (row) target = root.querySelector(`main [data-key="${row.dataset.key}"] ${inner || 'input, textarea'}`);
     else if (inner) target = root.querySelector(`main ${inner}`);
     if (target) target.focus();
   },
@@ -464,7 +652,8 @@ TF.panel = {
   syncNavButton() {
     const existing = document.getElementById('untw-gear');
     if (!TF.settings.navButton) { if (existing) existing.remove(); return; }
-    if (existing && existing.isConnected) return;
+    const title = `${TF.NAME} (${TF.settings.hotkey})`;
+    if (existing && existing.isConnected) { if (existing.title !== title) existing.title = title; return; }
     const right = document.querySelector('.top-nav__menu > div:last-child');
     if (!right) return;
     const svgNS = 'http://www.w3.org/2000/svg';
@@ -475,7 +664,7 @@ TF.panel = {
     path.setAttribute('d', 'M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1L11 21h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z');
     svg.append(path);
     const btn = TF.el('button', {
-      id: 'untw-gear', type: 'button', title: `${TF.NAME} settings (Alt+U)`, 'aria-label': `${TF.NAME} settings`,
+      id: 'untw-gear', type: 'button', title, 'aria-label': `${TF.NAME} settings`,
       style: 'width:30px;height:30px;margin:0 4px;border:0;border-radius:4px;background:transparent;flex:none;'
         + 'color:var(--color-fill-button-icon,currentColor);cursor:pointer;display:inline-grid;place-items:center;',
       'aria-haspopup': 'dialog',
@@ -488,7 +677,7 @@ TF.panel = {
 
   init() {
     try {
-      if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand('Settings', () => TF.panel.open());
+      if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand(TF.t('Settings'), () => TF.panel.open());
     } catch (_) { /* manager without menu support */ }
     try { // toolbar button of the Firefox add-on (background.js sends this message)
       if (TF.PLATFORM === 'extension' && typeof browser !== 'undefined' && browser.runtime && browser.runtime.onMessage) {
@@ -496,13 +685,18 @@ TF.panel = {
       }
     } catch (_) { /* not an extension context */ }
     document.addEventListener('keydown', (e) => {
-      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === 'u' || e.key === 'U' || e.code === 'KeyU')) {
-        e.preventDefault();
-        TF.panel.toggle();
-      }
+      const { root } = TF.panel;
+      if (root && root.activeElement && 'recording' in root.activeElement.dataset) return; // choosing a new shortcut
+      if (TF.hotkeyFrom(e) !== TF.settings.hotkey) return;
+      e.preventDefault();
+      if (!e.repeat) TF.panel.toggle(); // holding the keys must not flicker the menu
     }, true);
-    TF.onSettings(() => { this.syncNavButton(); if (this.isOpen()) this.refreshValues(); });
-    TF.onNavigate(() => this.syncNavButton());
+    TF.onSettings(() => {
+      this.syncNavButton();
+      if (!this.bulkSave) this.notice = null; // undoing now would also drop this newer change
+      if (this.isOpen()) this.refreshValues();
+    });
+    TF.onNavigate(() => { this.syncNavButton(); if (this.isOpen() && this.view === 'Channels') this.refreshValues(); });
     // Twitch re-renders the top bar (login state, theme switch); re-check cheaply instead of observing the whole tree.
     setInterval(() => this.syncNavButton(), 2000);
   },

@@ -32,7 +32,7 @@ test('schema covers every setting exactly once, and select options match enums',
 test('quick view lists every Hide option plus quick fields, grouped', () => {
   const { TF } = loadTF();
   const groups = TF.quickGroups();
-  assert.deepEqual(plain(groups.map((g) => g.heading)), ['Home and browse', 'Sidebar and top bar', 'Channel and player', 'Chat', 'Behavior']);
+  assert.deepEqual(plain(groups.map((g) => g.heading)), ['Home and browse', 'Following page', 'Sidebar and top bar', 'Channel and player', 'Chat', 'Behavior']);
   const keys = groups.flatMap((g) => g.fields.map((f) => f.key));
   for (const f of TF.schemaSections().find((s) => s.section === 'Hide').fields) assert.ok(keys.includes(f.key), f.key);
   for (const k of ['stopHomeAutoplay', 'autoTheatre', 'autoClaimBonus']) assert.ok(keys.includes(k), k);
@@ -76,9 +76,9 @@ test('All settings shows categories; a category opens its options; back returns'
   for (const b of $$('[data-cat]')) assert.ok(b.querySelector('.ico svg').children.length > 0, `${b.dataset.cat} icon`);
   $('[data-cat="Chat"]').click();
   assert.equal($('#untw-title').textContent, 'Chat');
-  $('[data-key="chatWidth"] [data-value="wide"]').click();
-  assert.equal(TF.settings.chatWidth, 'wide');
-  assert.equal($('[data-key="chatWidth"] [data-value="wide"]').getAttribute('aria-checked'), 'true');
+  $('[data-key="chatFontSize"] [data-value="large"]').click();
+  assert.equal(TF.settings.chatFontSize, 'large');
+  assert.equal($('[data-key="chatFontSize"] [data-value="large"]').getAttribute('aria-checked'), 'true');
   $('[data-action="back"]').click();
   assert.equal(TF.panel.view, 'all');
   $('[data-action="back"]').click();
@@ -88,7 +88,7 @@ test('All settings shows categories; a category opens its options; back returns'
 test('Hide category shows sub-headings and descriptions', () => {
   const { TF, $$, go } = openPanel();
   go('Hide');
-  assert.deepEqual($$('main h2').map((h) => h.textContent), ['Home and browse', 'Sidebar and top bar', 'Channel and player', 'Chat']);
+  assert.deepEqual($$('main h2').map((h) => h.textContent), ['Home and browse', 'Following page', 'Sidebar and top bar', 'Channel and player', 'Chat']);
   assert.equal($$('main .row').length, TF.schemaSections().find((s) => s.section === 'Hide').fields.length);
   assert.ok($$('main .row .desc').length > 0);
 });
@@ -98,7 +98,7 @@ test('search finds settings from any level; Escape clears, then goes back, then 
   go('Menu');
   search('theatre');
   assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['autoTheatre']);
-  search('wider');
+  search('chat width');
   assert.deepEqual($$('main [data-key]').map((r) => r.dataset.key), ['chatWidth']);
   search('zzz');
   assert.match($('.empty').textContent, /No settings match/);
@@ -111,6 +111,14 @@ test('search finds settings from any level; Escape clears, then goes back, then 
   assert.equal(TF.panel.view, 'quick');
   key($('.search'), 'Escape');
   assert.ok(!TF.panel.isOpen());
+});
+
+test('search also covers short labels and group names', () => {
+  const { $$, search } = openPanel();
+  search('live recs');
+  assert.deepEqual($$('main .row').map((r) => r.dataset.key), ['hideHomeLiveRecs']);
+  search('following page');
+  assert.ok($$('main .row').length >= 3);
 });
 
 test('keys inside the panel do not reach Twitch hotkeys', () => {
@@ -202,4 +210,90 @@ test('header shows the icon when the build embeds one', () => {
   ctx.TF.ICON_URL = 'data:image/png;base64,AAAA';
   ctx.TF.panel.open();
   assert.equal(ctx.TF.panel.root.querySelector('header img.logo').getAttribute('src'), 'data:image/png;base64,AAAA');
+});
+
+test('the gear closes a menu opened with the shortcut; holding the shortcut does not flicker', () => {
+  const { TF, window } = loadTF({ html: TOPNAV });
+  TF.panel.init();
+  TF.panel.syncNavButton();
+  const gear = window.document.getElementById('untw-gear');
+  const press = (repeat) => window.document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'u', altKey: true, bubbles: true, repeat }));
+  press(false);
+  press(true);
+  assert.ok(TF.panel.isOpen());
+  gear.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true, composed: true }));
+  gear.click();
+  assert.ok(!TF.panel.isOpen());
+});
+
+test('every menu text has a Portuguese translation, and the menu switches language live', () => {
+  const { TF, $, go } = openPanel();
+  const texts = TF.SETTINGS_SCHEMA.flatMap((f) => [f.section, f.heading, f.label, f.short, f.desc, ...(f.options || []).map(([, t]) => t)]);
+  for (const p of Object.values(TF.PRESETS)) texts.push(p.label, p.desc);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'settings-panel.js'), 'utf8');
+  for (const [, t] of src.matchAll(/TF\.t\('([^']+)'\)/g)) texts.push(t.replace('\\u2026', '\u2026'));
+  assert.deepEqual([...new Set(texts.filter((t) => t && !Object.hasOwn(TF.PT, t)))], []);
+  go('Menu');
+  $('[data-key="language"] [data-value="pt"]').click();
+  assert.equal($('.search').getAttribute('placeholder'), 'Buscar opções');
+  assert.equal($('[data-key="language"] .label').textContent, 'Idioma do menu');
+});
+
+test('reset can be undone until something else changes', () => {
+  const { TF, $, go } = openPanel({ stored: { hideBits: true } });
+  go('Presets');
+  $('[data-action="reset-all"]').click();
+  assert.equal(TF.settings.hideBits, false);
+  $('[data-action="undo"]').click();
+  assert.equal(TF.settings.hideBits, true);
+  assert.equal($('.notice').hidden, true);
+  $('[data-action="reset-all"]').click();
+  TF.saveSettings({ hidePanels: true });
+  assert.equal($('[data-action="undo"]'), null);
+});
+
+test('block lists add on Enter and remove on click', () => {
+  const { TF, $, key, go } = openPanel();
+  go('Block');
+  const input = () => $('[data-key="blockedTags"] input');
+  input().value = 'English, Vtuber';
+  key(input(), 'Enter');
+  assert.deepEqual(plain(TF.settings.blockedTags), ['English', 'Vtuber']);
+  $('[data-key="blockedTags"] .chip').click();
+  assert.deepEqual(plain(TF.settings.blockedTags), ['Vtuber']);
+});
+
+test('the Channels section edits the open channel only', () => {
+  const { TF, $, go } = openPanel({ url: 'https://www.twitch.tv/one' });
+  go('Channels');
+  $('[data-key="channel-autoTheatre"] [data-value="true"]').click();
+  assert.deepEqual(plain(TF.settings.channelOverrides), { one: { autoTheatre: true } });
+  assert.equal(TF.settings.autoTheatre, false);
+  $('[data-key="channel-autoTheatre"] [data-value=""]').click();
+  assert.deepEqual(plain(TF.settings.channelOverrides), {});
+});
+
+test('chat width slider previews while dragging and saves on release', () => {
+  const { TF, $, window, go } = openPanel();
+  go('Chat');
+  const slider = $('[data-key="chatWidth"] input');
+  slider.value = '500';
+  slider.dispatchEvent(new window.Event('input'));
+  assert.equal(TF.settings.chatWidth, 0);
+  assert.match(window.document.getElementById('untwitch-layout').textContent, /50rem/);
+  slider.dispatchEvent(new window.Event('change'));
+  assert.equal(TF.settings.chatWidth, 500);
+  $('[data-action="default-chatWidth"]').click();
+  assert.equal(TF.settings.chatWidth, 0);
+});
+
+test('recording a shortcut replaces the old one without toggling the menu', () => {
+  const { TF, $, key, go } = openPanel();
+  go('Menu');
+  const btn = $('[data-action="hotkey"]');
+  btn.focus();
+  btn.click();
+  key(btn, 'u', { altKey: true, shiftKey: true });
+  assert.equal(TF.settings.hotkey, 'Alt+Shift+U');
+  assert.ok(TF.panel.isOpen());
 });

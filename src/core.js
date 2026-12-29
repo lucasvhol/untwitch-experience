@@ -13,12 +13,17 @@ TF.DEFAULTS = Object.freeze({
   stopHomeAutoplay: true,
   hideBrowseLink: false,
   hideViewerCounts: false,
+  // Following page
+  hideFollowingStories: false,
+  hideFollowingRecs: false,
+  hideFollowingContinue: false,
   // Sidebar
   hideSideNav: false,
   hideRecommendedChannels: true,
   hideStories: true,
   hideOfflineFollows: false,
   hideSideNavHeader: false,
+  expandFollows: false,
   // Top bar
   minimalNav: false,
   hidePrimeLoot: true,
@@ -34,56 +39,121 @@ TF.DEFAULTS = Object.freeze({
   hideLeaderboard: false,
   hideGiftButtons: false,
   hideCelebrations: false,
+  hideSaleBanners: false,
+  blockRaids: false,
+  wheelVolume: 'off', // TF.ENUMS.wheelVolume
   // Chat
   hideChatMessages: false,
   hideCommunityHighlights: false,
   hidePinnedHypeChat: false,
   autoClaimBonus: false,
-  chatWidth: 'default', // TF.ENUMS.chatWidth
+  chatWidth: 0, // px, 0 = Twitch's own width; TF.RANGES.chatWidth
   chatFontSize: 'default', // TF.ENUMS.chatFontSize
   // Look
   siteFont: 'default', // TF.ENUMS.siteFont
   squareAvatars: false,
   reduceAnimations: false,
+  customCss: '',
+  // Blocking (lowercase names or slugs)
+  blockedCategories: [],
+  blockedChannels: [],
+  blockedTags: [],
+  // Per-channel values for TF.CHANNEL_KEYS: { channel: { key: value } }
+  channelOverrides: {},
   // Settings menu
   panelTheme: 'auto', // TF.ENUMS.panelTheme; auto follows Twitch's dark mode
   navButton: true, // gear button in Twitch's top bar
+  hotkey: 'Alt+U', // opens the menu; see TF.hotkeyFrom
+  language: 'auto', // TF.ENUMS.language; auto follows Twitch's interface language
 });
 
 /** Allowed values for string settings. */
 TF.ENUMS = Object.freeze({
   homeRedirect: ['off', 'following', 'browse'],
   directorySort: ['off', 'RELEVANCE', 'VIEWER_COUNT', 'VIEWER_COUNT_ASC', 'RECENT'],
-  chatWidth: ['default', 'narrow', 'wide', 'wider'],
+  wheelVolume: ['off', 'wheel', 'shift'],
   chatFontSize: ['default', 'small', 'large', 'huge'],
   siteFont: ['default', 'system', 'arial'],
   panelTheme: ['auto', 'light', 'dark'],
+  language: ['auto', 'en', 'pt'],
 });
 
-/** Numeric ranges [min, max]; out-of-range values are clamped. (No numeric settings yet; kept for the schema contract.) */
-TF.RANGES = Object.freeze({});
+/** Numeric ranges [min, max]; out-of-range values are clamped. 0 always means "Twitch default". */
+TF.RANGES = Object.freeze({ chatWidth: [240, 800] });
+
+/** Settings that can have a different value on a single channel. */
+TF.CHANNEL_KEYS = Object.freeze(['autoTheatre', 'autoClaimBonus', 'chatWidth', 'chatFontSize', 'hideChatMessages',
+  'hideCommunityHighlights', 'hideExtensions', 'hidePanels']);
 
 TF.STORAGE_KEY = 'untwitch.settings';
 TF.NAME = 'UnTwitch';
+
+/** Comparable form of a category, channel or tag name: "Just Chatting" and "just-chatting" match. Pure (unit-tested). */
+TF.blockKey = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s-]+/g, ' ').trim();
+
+/** Clean list of names: trimmed, without empties or duplicates. */
+TF.normalizeList = function normalizeList(val) {
+  const out = new Map();
+  for (const item of Array.isArray(val) ? val : []) {
+    if (typeof item !== 'string') continue;
+    const name = item.trim().slice(0, 100);
+    const key = TF.blockKey(name);
+    if (key && !out.has(key)) out.set(key, name);
+  }
+  return [...out.values()];
+};
+
+/** Round and clamp to TF.RANGES; anything that isn't a positive number is the default. */
+TF.normalizeNumber = function normalizeNumber(key, val) {
+  if (typeof val !== 'number' || !Number.isFinite(val) || val <= 0) return TF.DEFAULTS[key];
+  const [min, max] = TF.RANGES[key];
+  return Math.min(max, Math.max(min, Math.round(val)));
+};
+
+/** Coerce one value to the type of its default. Returns the default when it can't. */
+TF.normalizeValue = function normalizeValue(key, val) {
+  const def = TF.DEFAULTS[key];
+  if (TF.NORMALIZERS[key]) return TF.NORMALIZERS[key](val, def);
+  if (TF.ENUMS[key]) return TF.ENUMS[key].includes(val) ? val : def;
+  if (Array.isArray(def)) return TF.normalizeList(val);
+  if (typeof def === 'number') return TF.normalizeNumber(key, val);
+  return typeof val === typeof def ? val : def;
+};
+
+TF.LEGACY_CHAT_WIDTHS = Object.freeze({ narrow: 280, wide: 420, wider: 520 }); // named widths used up to v0.5
+
+/** Settings that need more than a type check. */
+TF.NORMALIZERS = {
+  chatWidth: (val) => TF.normalizeNumber('chatWidth', Object.hasOwn(TF.LEGACY_CHAT_WIDTHS, val) ? TF.LEGACY_CHAT_WIDTHS[val] : val),
+  hotkey: (val, def) => (TF.HOTKEY_PATTERN.test(val) ? val : def),
+  channelOverrides(val) {
+    const out = {};
+    for (const [channel, values] of Object.entries(val && typeof val === 'object' ? val : {})) {
+      if (!/^[a-z0-9_]{1,25}$/.test(channel) || !values || typeof values !== 'object') continue;
+      const kept = TF.CHANNEL_KEYS.filter((k) => Object.hasOwn(values, k)).map((k) => [k, TF.normalizeValue(k, values[k])]);
+      if (kept.length) out[channel] = Object.fromEntries(kept);
+    }
+    return out;
+  },
+};
+
+/** A shortcut needs Ctrl, Alt or Meta plus a letter or digit, or a function key. */
+TF.HOTKEY_PATTERN = /^(?:(?=.*(?:Ctrl|Alt|Meta)\+)(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:Meta\+)?[A-Z0-9]|(?:Ctrl\+)?(?:Alt\+)?(?:Shift\+)?(?:Meta\+)?F(?:[1-9]|1[0-2]))$/;
+
+/** Shortcut text for a keydown event, such as "Alt+U", or '' for a combination that can't be used. Pure (unit-tested). */
+TF.hotkeyFrom = function hotkeyFrom(e) {
+  const code = /^(?:Key([A-Z])|Digit([0-9])|(F[0-9]{1,2}))$/.exec(e.code || '');
+  // Prefer the printed letter (AZERTY, Dvorak); macOS Alt+letter prints a symbol, so fall back to the physical key.
+  const key = /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : (code && (code[1] || code[2] || code[3])) || String(e.key || '').toUpperCase();
+  const combo = `${e.ctrlKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.metaKey ? 'Meta+' : ''}${key}`;
+  return TF.HOTKEY_PATTERN.test(combo) ? combo : '';
+};
 
 /** Coerce a raw stored object into a valid settings object (unknown keys dropped, bad types reset). */
 TF.normalizeSettings = function normalizeSettings(raw) {
   const out = {};
   const src = raw && typeof raw === 'object' ? raw : {};
-  for (const [key, def] of Object.entries(TF.DEFAULTS)) {
-    const val = src[key];
-    if (typeof def === 'boolean') {
-      out[key] = typeof val === 'boolean' ? val : def;
-    } else if (typeof def === 'number') {
-      const n = Number(val);
-      const [min, max] = TF.RANGES[key] || [0, Infinity];
-      out[key] = val !== null && val !== '' && Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : def;
-    } else if (TF.ENUMS[key]) {
-      out[key] = TF.ENUMS[key].includes(val) ? val : def;
-    } else {
-      out[key] = typeof val === typeof def ? val : def;
-    }
-  }
+  for (const key of Object.keys(TF.DEFAULTS)) out[key] = TF.normalizeValue(key, src[key]);
   return out;
 };
 
@@ -103,6 +173,10 @@ TF.extStorage = function extStorage() {
  * - fallback:   localStorage only.
  */
 TF.storage = {
+  /** Writes to storage.local still in flight. */
+  writing: 0,
+  /** Re-read storage.local once our own writes have settled (set by TF.watchStorage in the add-on). */
+  sync() {},
   get() {
     try {
       if (typeof GM_getValue === 'function') return GM_getValue(TF.STORAGE_KEY, null);
@@ -114,7 +188,11 @@ TF.storage = {
       if (typeof GM_setValue === 'function') return GM_setValue(TF.STORAGE_KEY, value);
     } catch (_) { /* fall through */ }
     const ext = TF.extStorage();
-    if (ext) ext.local.set({ [TF.STORAGE_KEY]: value }).catch((e) => console.error(`[${TF.NAME}]`, e));
+    if (ext) {
+      this.writing += 1;
+      ext.local.set({ [TF.STORAGE_KEY]: value }).catch((e) => console.error(`[${TF.NAME}]`, e))
+        .finally(() => { this.writing -= 1; this.sync(); });
+    }
     try { localStorage.setItem(TF.STORAGE_KEY, JSON.stringify(value)); } catch (_) { /* quota/private mode */ }
   },
 };
@@ -135,6 +213,19 @@ TF.saveSettings = function saveSettings(patch) {
 };
 
 TF.onSettings = (fn) => TF.listeners.add(fn);
+
+/** Settings for a channel: the global ones with that channel's own values on top. */
+TF.settingsFor = (channel, s = TF.settings) => (Object.hasOwn(s.channelOverrides, channel) ? { ...s, ...s.channelOverrides[channel] } : s);
+
+/** Settings in effect on the current page. */
+TF.effective = () => TF.settingsFor(TF.route.channel);
+
+/** Set (or, with undefined, clear) one setting on one channel. */
+TF.saveChannelSetting = function saveChannelSetting(channel, key, value) {
+  const values = { ...TF.settings.channelOverrides[channel] };
+  if (value === undefined) delete values[key]; else values[key] = value;
+  TF.saveSettings({ channelOverrides: { ...TF.settings.channelOverrides, [channel]: values } });
+};
 
 /** Re-read settings (from storage or a given raw value) and notify listeners if they changed. */
 TF.reloadSettings = function reloadSettings(raw = TF.storage.get()) {
@@ -159,10 +250,12 @@ TF.watchStorage = function watchStorage() {
       try { localStorage.setItem(TF.STORAGE_KEY, JSON.stringify(value)); } catch (_) { /* ignore */ }
       TF.reloadSettings(value);
     };
-    ext.local.get(TF.STORAGE_KEY).then((r) => adopt(r[TF.STORAGE_KEY])).catch(() => {});
-    ext.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[TF.STORAGE_KEY]) adopt(changes[TF.STORAGE_KEY].newValue);
-    });
+    // onChanged also reports our own writes, late. Reading the current value instead of the event's keeps an old echo
+    // from undoing a newer toggle.
+    TF.storage.sync = () => ext.local.get(TF.STORAGE_KEY)
+      .then((r) => { if (!TF.storage.writing) adopt(r[TF.STORAGE_KEY]); }).catch(() => {});
+    TF.storage.sync();
+    ext.onChanged.addListener((changes, area) => { if (area === 'local' && changes[TF.STORAGE_KEY]) TF.storage.sync(); });
   }
   window.addEventListener('storage', (e) => { if (e.key === TF.STORAGE_KEY) TF.reloadSettings(); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) TF.reloadSettings(); });
@@ -217,7 +310,7 @@ TF.route = TF.routeFor(location.pathname);
 TF.navListeners = new Set();
 TF.lastHref = '';
 
-/** Detect SPA navigation. Twitch uses history.pushState from the page world, which a sandboxed script cannot hook, so poll the URL. */
+/** Detect SPA navigation. Twitch uses history.pushState from the page world, which a sandboxed script cannot hook. */
 TF.checkNavigation = function checkNavigation() {
   if (location.href === TF.lastHref) return false;
   TF.lastHref = location.href;
@@ -243,7 +336,18 @@ TF.onNavigate = function onNavigate(fn) {
   TF.lastHref = location.href;
   if (document.documentElement) document.documentElement.dataset.untwitchRoute = TF.route.name;
   window.addEventListener('popstate', () => TF.checkNavigation());
-  setInterval(() => TF.checkNavigation(), 250);
+  // The Navigation API (Chrome 102+, Firefox 147+) reports pushState right away; the poll is then only a safety net.
+  // The check is deferred so Twitch's router finishes its own update first.
+  const nav = window.navigation;
+  const hasNavApi = !!(nav && typeof nav.addEventListener === 'function');
+  if (hasNavApi) nav.addEventListener('currententrychange', () => setTimeout(() => TF.checkNavigation(), 0));
+  setInterval(() => TF.checkNavigation(), hasNavApi ? 2000 : 250);
+};
+
+/** Replace the current page inside Twitch's own router, without reloading the site (its router listens to popstate). */
+TF.softReplace = function softReplace(target) {
+  history.replaceState(null, '', target);
+  window.dispatchEvent(new PopStateEvent('popstate'));
 };
 
 /**
@@ -253,7 +357,7 @@ TF.onNavigate = function onNavigate(fn) {
 TF.injectStyle = function injectStyle(id, css) {
   let style = document.getElementById(id) || TF.pendingStyles.get(id);
   if (!style) style = TF.el('style', { id });
-  style.textContent = css;
+  if (style.textContent !== css) style.textContent = css; // rewriting identical CSS still restyles the whole page
   if (!style.isConnected) TF.attachStyle(style);
   return style;
 };

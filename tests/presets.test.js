@@ -17,10 +17,11 @@ test('every preset only uses known, valid, non-kept settings', () => {
 
 test('applying a preset resets hides but keeps personal settings', () => {
   const { TF } = loadTF();
-  const current = TF.normalizeSettings({ autoTheatre: true, chatWidth: 'wide', hidePanels: true, homeRedirect: 'following' });
+  const current = TF.normalizeSettings({ autoTheatre: true, chatWidth: 420, minimalNav: true, hidePanels: true, homeRedirect: 'following' });
   const s = TF.presetSettings('balanced', current);
   assert.equal(s.autoTheatre, true);
-  assert.equal(s.chatWidth, 'wide');
+  assert.equal(s.chatWidth, 420);
+  assert.equal(s.minimalNav, true, 'look settings stay');
   assert.equal(s.homeRedirect, 'following');
   assert.equal(s.hidePanels, false, 'hide reset to default');
   assert.equal(s.hideBits, true);
